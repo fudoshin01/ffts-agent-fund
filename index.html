@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFTS Agentic Portfolio</title>
+<meta name="description" content="A multi-agent research fund in Singapore. Watch its AI agents replay a real recorded run on a pixel trading floor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e18;--panel:#111727;--panel-2:#161e31;--line:#232c44;--line-2:#2f3a57;
+  --text:#e9edf6;--muted:#93a0bd;--faint:#5f6b88;
+  --accent:#ffc857;--accent-ink:#1a1405;--up:#3fd18b;--down:#ff6b6b;--flat:#93a0bd;
+  --chip:#1a2238;--shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  --mono:'JetBrains Mono',ui-monospace,monospace;--pixel:'Silkscreen',monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f1ea;--panel:#fffdf8;--panel-2:#f7f3ea;--line:#e4ddcd;--line-2:#d6ccb6;
+    --text:#1d2233;--muted:#5e6680;--faint:#8b92a8;
+    --accent:#b7791f;--accent-ink:#fff;--up:#16955a;--down:#d23f3f;--flat:#5e6680;--chip:#efe9dc;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f4f1ea;--panel:#fffdf8;--panel-2:#f7f3ea;--line:#e4ddcd;--line-2:#d6ccb6;
+  --text:#1d2233;--muted:#5e6680;--faint:#8b92a8;
+  --accent:#b7791f;--accent-ink:#fff;--up:#16955a;--down:#d23f3f;--flat:#5e6680;--chip:#efe9dc;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1380px;margin:0 auto;padding:0 16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--flat)}
+
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.brand-mark{width:28px;height:28px;image-rendering:pixelated}
+.brand b{font-family:var(--pixel);font-weight:400;font-size:17px;letter-spacing:.5px}
+.brand span{color:var(--muted);font-size:13px}
+nav{margin-left:auto;display:flex;gap:4px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
+nav a:hover{color:var(--text);background:var(--panel-2)}
+@media (max-width:760px){nav{display:none}.brand span{display:none}}
+
+.tape{border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden;white-space:nowrap;height:34px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tape-track{display:inline-flex;gap:28px;padding-left:28px;animation:tape 70s linear infinite}
+.tape:hover .tape-track{animation-play-state:paused}
+.tape-item{font-size:13px;display:inline-flex;gap:8px;align-items:baseline}
+.tape-item .l{color:var(--muted)}
+@keyframes tape{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.tape-track{animation:none}}
+
+.hero{padding:28px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.hero h1{margin:0 0 6px;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.3px}
+.hero p{margin:0;color:var(--muted);max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.dot.red{background:var(--down);box-shadow:0 0 0 3px color-mix(in srgb,var(--down) 25%,transparent)}
+.dot.green{background:var(--up)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.chips{justify-content:flex-start}}
+
+.floor-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media (max-width:980px){.floor-grid{grid-template-columns:1fr}}
+.stage{background:#0b0d14;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#floor{display:block;width:100%;aspect-ratio:480/378;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;background:#141a2a}
+.hud{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #1d2335;background:#0e121d;color:#c9d1e4;flex-wrap:wrap}
+.hud button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:30px;padding:0 9px;border-radius:8px;border:1px solid #2a3350;color:#e9edf6;font-size:13px;font-family:Inter,sans-serif}
+.hud button:hover{background:#1a2135}
+.hud button[aria-pressed="true"]{background:#ffc857;color:#1a1405;border-color:#ffc857}
+.hud .clock{font-family:var(--pixel);font-size:15px;color:#ffc857;min-width:92px}
+.pips{display:flex;gap:4px;flex:1;min-width:160px}
+.pip{flex:1;height:6px;border-radius:3px;background:#232b42;position:relative}
+.pip.done{background:#4a5677}.pip.on{background:#ffc857}
+.stage-name{font-size:13px;color:#e9edf6;min-width:150px;text-align:right}
+@media (max-width:600px){.stage-name{min-width:0;text-align:left;flex-basis:100%}}
+.hint{font-size:12.5px;color:var(--faint);margin:8px 2px 0}
+
+.inspector{background:var(--panel);border:1px solid var(--line);border-radius:14px;height:var(--stage-h,520px);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:980px){.inspector{height:480px}}
+.insp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.insp-head canvas{width:48px;height:48px;image-rendering:pixelated;background:var(--panel-2);border-radius:10px;border:1px solid var(--line);flex:none}
+.insp-head h3{margin:0;font-size:15px;font-weight:600}
+.insp-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.insp-head button{all:unset;cursor:pointer;margin-left:auto;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px;border-radius:6px}
+.insp-head button:hover{background:var(--panel-2);color:var(--text)}
+.insp-body{padding:12px 16px 16px;overflow:auto;font-size:13.5px;flex:1;min-height:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
+.say{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.say .lbl{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
+h4{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);font-weight:500;margin:16px 0 8px}
+.views{display:flex;flex-direction:column;gap:6px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 22px;gap:8px;align-items:center}
+.vrow .it{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scale{position:relative;height:8px;background:var(--panel-2);border-radius:4px;border:1px solid var(--line)}
+.scale::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line-2)}
+.scale i{position:absolute;top:0;bottom:0;border-radius:3px}
+.vrow .sc{font-family:var(--mono);text-align:right;font-size:12.5px}
+.conv{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:4px;vertical-align:middle;background:var(--line-2)}
+.conv.medium{background:var(--muted)}.conv.high{background:var(--accent)}
+ol.ranks{margin:0;padding-left:22px}ol.ranks li{padding:1px 0}
+ol.stocks{margin:0 0 14px;padding-left:22px}ol.stocks li{padding:3px 0}ol.stocks .tk{font-weight:600}ol.stocks .mk{color:var(--faint);font-size:12px;margin-left:4px}ol.stocks .th{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+.say.caution{border-color:var(--down)}
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--panel-2)}
+details summary{cursor:pointer;padding:9px 12px;font-weight:500;font-size:13px;list-style:none;display:flex;justify-content:space-between}
+details summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"–"}
+details .in{padding:0 12px 12px;color:var(--text)}
+details .in p{margin:0 0 8px}
+table.ev{width:100%;border-collapse:collapse;font-size:12px}
+table.ev td{padding:3px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.ev td:nth-child(2){text-align:right;font-family:var(--mono);padding-left:8px}
+table.ev td:nth-child(3){text-align:right;color:var(--faint);padding-left:8px;white-space:nowrap}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.log li.fresh{animation:fadein .35s ease}
+.log li time{font-family:var(--mono);color:var(--faint);font-size:12px;padding-top:1px}
+.log li.warn span{color:var(--accent)}.log li.ok span b{color:var(--up)}
+.log li.sys span{color:var(--muted)}
+@keyframes fadein{from{opacity:0;transform:translateY(-3px)}}
+
+section{padding:44px 0 4px;scroll-margin-top:64px}
+#floor-sec{scroll-margin-top:72px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.2px}
+.sec-head p{margin:0;color:var(--muted);font-size:14px;max-width:620px}
+.eyebrow{font-family:var(--pixel);font-size:12px;color:var(--accent);letter-spacing:.5px;display:block;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.card .l{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.card .v{font-size:20px;font-weight:500;margin:2px 0 2px}
+.card .d{font-size:12.5px}
+.card svg{display:block;width:100%;height:34px;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.regime{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.regime .big{font-family:var(--pixel);font-size:26px;line-height:1}
+.regime svg{width:100%;height:70px;display:block}
+.gauge{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--up),#d9c35b 50%,var(--down));position:relative;margin:10px 0 4px}
+.gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--panel)}
+.scale-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
+
+.book{display:flex;flex-direction:column;gap:9px}
+.brow{display:grid;grid-template-columns:52px minmax(0,1fr) 62px 66px;gap:10px;align-items:center;font-size:13.5px}
+.brow .bars{position:relative;height:18px}
+.brow .bars .p0{position:absolute;top:2px;height:14px;background:var(--line);border-radius:4px}
+.brow .bars .p0::after{content:"";position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;background:var(--muted);border-radius:1px}
+.brow .bars .tg{position:absolute;top:6px;height:6px;border-radius:3px;background:var(--accent)}
+.brow .tk{font-family:var(--mono);font-weight:500}
+.brow .w,.brow .t{font-family:var(--mono);text-align:right;font-size:12.5px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.desk-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;transition:border-color .15s,transform .15s}
+.desk-card:hover,.desk-card:focus-visible{border-color:var(--accent);transform:translateY(-1px)}
+.desk-card canvas{width:44px;height:44px;image-rendering:pixelated;background:var(--panel-2);border-radius:9px}
+.desk-card .n{font-weight:500;font-size:14px;line-height:1.3}
+.desk-card .m{font-size:12px;color:var(--muted)}
+.desk-card .t{font-size:12.5px;margin-top:3px;font-family:var(--mono)}
+.desk-group{font-family:var(--pixel);font-size:12px;color:var(--muted);margin:18px 0 8px;grid-column:1/-1}
+
+.perf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.perf{grid-template-columns:1fr}}
+.perf .card{padding:16px 18px}
+.ghost-chart{height:180px;border:1px dashed var(--line-2);border-radius:10px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 35px,var(--line) 35px 36px)}
+.ghost-chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ghost-chart .badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted);white-space:nowrap}
+ul.plain{margin:0;padding-left:18px;color:var(--muted)}ul.plain li{margin:3px 0}ul.plain b{color:var(--text);font-weight:500}
+
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.how .card h3{font-size:15px;margin:2px 0 6px;font-weight:600}
+.how .card p{margin:0;color:var(--muted);font-size:14px}
+.how .step{font-family:var(--pixel);color:var(--accent);font-size:13px}
+
+.disclaimer-top{background:color-mix(in srgb,var(--accent) 16%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--text);font-size:13px;line-height:1.5}
+.disclaimer-top .wrap{display:flex;gap:10px;align-items:flex-start;padding-top:9px;padding-bottom:9px}
+.disclaimer-top .ico{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.disclaimer-top a{color:inherit;font-weight:500}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--faint);font-size:13px}
+footer p{margin:4px 0;max-width:820px}
+.disclaimer{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--panel);border-radius:12px;padding:16px 18px;margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.6;max-width:none}
+.disclaimer h2{font-size:15px;margin:0 0 8px;color:var(--text);font-weight:600}
+.disclaimer ul{margin:0;padding-left:18px}
+.disclaimer li{margin:3px 0}
+.disclaimer b{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#floor-sec"><canvas class="brand-mark" id="mark" width="14" height="14" aria-hidden="true"></canvas><b>FFTS Agentic Portfolio</b><span>Singapore</span></a>
+    <nav aria-label="Sections"><a href="#floor-sec">Floor</a><a href="#markets">Markets</a><a href="#book">Proposal</a><a href="#desks">Desks</a><a href="#performance">Performance</a><a href="#how">How it works</a></nav>
+  </div>
+</header>
+<div class="disclaimer-top" role="note" aria-label="Disclaimer"><div class="wrap"><span class="ico" aria-hidden="true">!</span><span><b>Not investment advice.</b> A personal, paper-only research project: it manages no outside money and places no orders. The views shown are generated by AI, may be wrong, and are not a recommendation to buy or sell anything. <a href="#disclaimer">Full disclaimer</a></span></div></div>
+<div class="tape" aria-label="Market prices"><div class="tape-track" id="tape"></div></div>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>A multi-agent research fund</h1>
+      <p>A team of AI agents reads the economy, argues in writing, and proposes a portfolio. Code checks every number they cite. Below is a replay of a real run. Every view and number on this page comes from the fund's own records.</p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="floor-sec" class="floor-grid">
+    <div>
+      <div class="stage">
+        <canvas id="floor" width="480" height="378" role="img" aria-label="Pixel trading floor where the fund's agents replay a recorded run"></canvas>
+        <div class="hud">
+          <button id="play" aria-label="Pause">❚❚</button>
+          <button id="restart" aria-label="Restart replay">↺</button>
+          <button data-speed="1" aria-pressed="false">1×</button>
+          <button data-speed="2" aria-pressed="true">2×</button>
+          <button data-speed="4" aria-pressed="false">4×</button>
+          <span class="clock" id="clock">--:--:--</span>
+          <div class="pips" id="pips"></div>
+          <span class="stage-name" id="stageName"></span>
+        </div>
+      </div>
+      <p class="hint">Click anyone on the floor (or a desk card below) to read what they thought. The whiteboard in the research room opens the stock screen. The clock shows the run's real time in Singapore; walking is decoration.</p>
+    </div>
+    <aside class="inspector" id="inspector" aria-live="polite"></aside>
+  </div>
+
+  <section id="markets">
+    <div class="sec-head"><div><span class="eyebrow">The wall screens</span><h2>Markets and macro</h2></div><p id="mktNote"></p></div>
+    <div class="two">
+      <div class="card">
+        <div class="l"><span>Market regime</span><span id="regAsOf"></span></div>
+        <div class="regime">
+          <div><div class="big" id="regLabel"></div><div class="num" id="regScore" style="color:var(--muted);font-size:13px;margin-top:6px"></div></div>
+          <svg id="regSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="gauge"><i id="regPin"></i></div>
+        <div class="scale-lbl"><span>Risk on</span><span>Neutral</span><span>Risk off</span></div>
+      </div>
+      <div class="cards" id="macro"></div>
+    </div>
+    <div class="cards" id="tapeCards" style="margin-top:12px"></div>
+  </section>
+
+  <section id="book">
+    <div class="sec-head"><div><span class="eyebrow">What the desks decided</span><h2>The proposal</h2></div><p>The Core portfolio (P0) is the neutral benchmark. The desks may tilt it a little; the CIO may move one sleeve; risk and compliance check the result. A person approves it by hand.</p></div>
+    <div class="two">
+      <div class="card"><div class="book" id="bookRows"></div>
+        <div class="legend"><span><i style="background:var(--line);border-right:2px solid var(--muted)"></i>P0 weight</span><span><i style="background:var(--accent)"></i>Proposed weight</span></div></div>
+      <div class="stats" id="runStats"></div>
+    </div>
+  </section>
+
+  <section id="desks">
+    <div class="sec-head"><div><span class="eyebrow">The people (sort of)</span><h2>Desks</h2></div><p>Each agent answers one question from a packet of facts that code computed. They never see each other's memos, never browse, and never trade.</p></div>
+    <div class="desks" id="deskCards"></div>
+  </section>
+
+  <section id="performance">
+    <div class="sec-head"><div><span class="eyebrow">Coming soon</span><h2>Daily performance</h2></div><p>The paper books start the first session after the first live cycle. Until then there is nothing honest to chart, so this space stays empty.</p></div>
+    <div class="perf">
+      <div class="card"><div class="ghost-chart"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,32 10,30 20,31 30,27 40,28 50,24 60,25 70,21 80,23 90,19 100,20" fill="none" stroke="var(--line-2)" stroke-width=".6" stroke-dasharray="2 2"/><polyline points="0,32 10,31 20,32 30,30 40,30 50,28 60,29 70,27 80,27 90,26 100,26" fill="none" stroke="var(--line-2)" stroke-width=".6"/></svg><span class="badge" id="perfBadge">Starts with the first live cycle</span></div></div>
+      <div class="card"><ul class="plain">
+        <li><b>Agentic Portfolio book</b> vs <b>P0</b>: daily value in SGD, return, drawdown</li>
+        <li><b>Rules-only twin</b>: the same facts scored by fixed formulas, to show what the AI adds</li>
+        <li><b>Grades per desk</b>: was a high-conviction call right more often than a low one?</li>
+        <li><b>Costs</b>: what the AI spent, cycle by cycle</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sec-head"><div><span class="eyebrow">Under the hood</span><h2>How it works</h2></div></div>
+    <div class="how">
+      <div class="card"><span class="step">01</span><h3>Code gathers the facts</h3><p>The data desk checks that prices and macro data are fresh, then builds each agent a packet of facts, each with the date it became known.</p></div>
+      <div class="card"><span class="step">02</span><h3>Agents judge</h3><p>Country, strategy and sector desks score what the fund can hold from −2 to +2 and explain why. A red team argues against the biggest bet; the CIO weighs the views, answers the red team in writing, and may move one sleeve.</p></div>
+      <div class="card"><span class="step">03</span><h3>Code checks</h3><p>The validator rejects any number an agent can't trace to its packet. Risk and compliance test the result against fixed limits.</p></div>
+      <div class="card"><span class="step">04</span><h3>A person decides</h3><p>Every proposal goes to Fudoshin-san, the CEO, who approves it by hand. Agents have no trading tools, by design.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div class="disclaimer" id="disclaimer" role="note">
+    <h2>Disclaimer</h2>
+    <ul>
+      <li><b>Not investment advice.</b> Everything on this website is for information and entertainment only. It is not investment, financial, legal or tax advice, and nothing on it is a recommendation, offer or solicitation to buy or sell any security, fund or other product.</li>
+      <li><b>A personal research project.</b> The FFTS Agentic Portfolio manages no outside money, takes no clients and places no orders. Its books are paper (simulated) portfolios.</li>
+      <li><b>AI-generated content.</b> The views, scores and memos shown are written by AI models from automated data. They can be incomplete, out of date or simply wrong, and they change without notice.</li>
+      <li><b>No guarantees.</b> Market and economic data may be delayed or contain errors. Simulated or past results say nothing reliable about future results. Investing involves risk, including the loss of your money.</li>
+      <li><b>Fictional characters.</b> The people on the trading floor and their names are made up; they do not represent any real person.</li>
+      <li><b>Do your own research.</b> Before making any investment decision, consult a licensed financial adviser.</li>
+    </ul>
+  </div>
+  <p id="stamp"></p>
+  <p>&copy; 2026 FFTS Agentic Portfolio. All rights reserved.</p>
+</div></footer>
+
+<script src="snapshot.js"></script>
+<script>
+(() => {
+"use strict";
+const F = window.FLOOR;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sgt = iso => iso ? new Date(iso).toLocaleTimeString("en-GB", {timeZone: "Asia/Singapore", hour12: false}) : "";
+const sgDate = iso => new Date(iso).toLocaleDateString("en-GB", {timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric"});
+const pct = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d) + "%";
+const cls = v => v > 0.00005 ? "up" : v < -0.00005 ? "down" : "flat";
+const fmt = (v, d = 2) => Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const model = m => (m || "").replace("claude-", "").replace(/^(\w)/, c => c.toUpperCase()).replace(/-(\d+)-(\d+)$/, " $1.$2");
+const signed = n => n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "0";
+
+if (!F) { document.body.insertAdjacentHTML("afterbegin", "<p style='padding:16px'>snapshot.js is missing: run floor/export.py.</p>"); return; }
+const M = F.markets || {tape: [], macro: [], regime: null};
+
+/* ---------- names ---------- */
+const SECT = {UT:"utilities",CS:"staples",FN:"financials",HC:"health care",EN:"energy",CD:"discretionary",IN:"industrials",MT:"materials",IT:"tech",TC:"telecom",RE:"real estate",CM:"comm. services"};
+const ASSET = {equities:"stocks",short_rates:"short rates",long_bonds:"long bonds",currency:"currency"};
+function pretty(item) {
+  if (!item) return "";
+  let m;
+  if ((m = item.match(/^([A-Z]{2})\.(equities|short_rates|long_bonds|currency)$/))) return m[1] + " " + ASSET[m[2]];
+  if ((m = item.match(/^SEC\.([A-Z]{2})\.([A-Z]{2})$/))) return m[1] + " " + (SECT[m[2]] || m[2]);
+  if ((m = item.match(/^BSK\.AI\.(.+)$/))) return "AI " + m[1].toLowerCase().replace(/_/g, " ");
+  if (item === "FX.usd_hedge") return "USD hedge";
+  return item;
+}
+const CONV = {high: 3, medium: 2, low: 1};
+function topView(a, plain) {
+  const minus = plain ? "-" : "−";
+  if (a.call) return "Call: " + a.call.toUpperCase();
+  if (a.claim) { const b = `${a.target} ${a.tilt_pp > 0 ? "+" : minus}${Math.abs(a.tilt_pp)} pp`; return plain ? `${b} ${a.claim}` : (a.claim === "holds" ? "Concedes: " : "Challenges: ") + `the ${b} bet ${a.claim}`; }
+  const v = a.views || [];
+  if (!v.length) return a.override ? "Override: " + (a.override.sleeve || "one sleeve") : "No override";
+  if (v[0].score == null) { const r = v.find(x => x.rank === 1) || v[0]; return "Top: " + pretty(r.item); }
+  const best = [...v].sort((x, y) => Math.abs(y.score) - Math.abs(x.score) || CONV[y.conviction] - CONV[x.conviction])[0];
+  if (!best.score) return "All neutral";
+  return pretty(best.item) + " " + (best.score > 0 ? "+" : minus) + Math.abs(best.score);
+}
+
+/* ---------- header, tape, chips ---------- */
+(function header() {
+  const r = F.run, reg = M.regime;
+  const chips = [
+    `<span class="chip">Run <b>${sgDate(r.as_of)}</b></span>`,
+    `<span class="chip"><span class="dot ${r.stress ? "red" : "green"}"></span>Stress mode <b>${r.stress ? "on" : "off"}</b></span>`,
+    reg ? `<span class="chip">Regime <b>${esc(reg.label.replace("_", " ").toLowerCase())}</b></span>` : "",
+    `<span class="chip">Run cost <b>US$${fmt(r.cost_usd)}</b></span>`,
+  ];
+  $("#chips").innerHTML = chips.join("");
+  const items = M.tape.map(t => `<span class="tape-item"><span class="l">${esc(t.label)}</span><span class="num">${fmt(t.last, t.last < 10 ? 4 : 2)}</span><span class="num ${cls(t.d1)}">${t.d1 > 0 ? "▲" : t.d1 < 0 ? "▼" : "•"} ${pct(t.d1)}</span></span>`).join("");
+  $("#tape").innerHTML = items + items;
+  $("#stamp").textContent = `Replay of the ${r.kind} run for ${sgDate(r.as_of)}. Snapshot made ${sgDate(F.generated_at)} ${sgt(F.generated_at)} SGT. Prices: closing prices from the FFTS archive.`;
+})();
+
+/* ---------- markets ---------- */
+function spark(values, color, w = 100, h = 34, pad = 3) {
+  if (!values || values.length < 2) return "";
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * w, h - pad - ((v - lo) / span) * (h - 2 * pad)]);
+  const line = pts.map(p => p.map(n => n.toFixed(2)).join(",")).join(" ");
+  const area = `0,${h} ${line} ${w},${h}`;
+  return `<polygon points="${area}" fill="${color}" opacity=".12"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+}
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function renderMarkets() {
+  const up = cssVar("--up"), down = cssVar("--down");
+  $("#tapeCards").innerHTML = M.tape.map(t => `<div class="card">
+    <div class="l"><span>${esc(t.label)}</span><span class="num ${cls(t.d1)}">${pct(t.d1)}</span></div>
+    <div class="v num">${fmt(t.last, t.last < 10 ? 4 : 2)}</div>
+    <div class="d"><span class="num ${cls(t.m1)}">${pct(t.m1, 1)}</span> <span style="color:var(--faint)">1 month</span></div>
+    <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${spark(t.spark, t.m1 >= 0 ? up : down)}</svg></div>`).join("");
+  $("#macro").innerHTML = M.macro.map(m => {
+    const d = m.value - m.prev, unit = m.unit === "%" ? "%" : m.unit === "k" ? "k" : "";
+    const dd = m.unit === "%" ? (d * 100).toFixed(0) + " bp" : fmt(d, m.unit === "k" ? 0 : 2);
+    return `<div class="card"><div class="l"><span>${esc(m.label)}</span><span>${esc(m.as_of.slice(5))}</span></div>
+      <div class="v num">${fmt(m.value, m.unit === "k" ? 0 : 2)}${unit}</div>
+      <div class="d num ${Math.abs(d) < 1e-9 ? "flat" : d > 0 ? "up" : "down"}" style="color:var(--muted)">${d > 0 ? "▲" : d < 0 ? "▼" : "•"} ${d > 0 ? "+" : ""}${dd} <span style="color:var(--faint)">vs prior</span></div></div>`;
+  }).join("");
+  const reg = M.regime;
+  if (reg) {
+    const col = reg.label === "RISK_OFF" ? down : reg.label === "RISK_ON" ? up : cssVar("--accent");
+    $("#regLabel").textContent = reg.label.replace("_", " ");
+    $("#regLabel").style.color = col;
+    $("#regScore").textContent = `stress score ${reg.score.toFixed(2)}`;
+    $("#regAsOf").textContent = reg.as_of;
+    $("#regSpark").innerHTML = spark(reg.history, col, 100, 40);
+    $("#regPin").style.left = `calc(${Math.max(0, Math.min(1, (reg.score + 1) / 2)) * 100}% - 2px)`;
+  }
+  $("#mktNote").textContent = M.tape.length ? `Last 30 closes per line, up to ${M.tape[0].as_of}. The same numbers scroll across the LED tape on the floor.` : "";
+}
+renderMarkets();
+
+/* ---------- book + stats ---------- */
+(function book() {
+  const b = F.book, names = Object.keys(b.p0).sort((x, y) => b.p0[y] - b.p0[x] || x.localeCompare(y));
+  const max = Math.max(...names.map(k => Math.max(b.p0[k] || 0, b.targets[k] || 0))) * 1.08;
+  $("#bookRows").innerHTML = names.map(k => {
+    const p = b.p0[k] || 0, t = b.targets[k] || 0, tilt = (t - p) * 100;
+    return `<div class="brow"><span class="tk">${k}</span><div class="bars"><div class="p0" style="left:0;width:${p / max * 100}%"></div><div class="tg" style="left:0;width:${t / max * 100}%"></div></div>
+      <span class="w">${(t * 100).toFixed(1)}%</span><span class="t ${tilt > 0.05 ? "up" : tilt < -0.05 ? "down" : "flat"}">${tilt > 0.05 ? "+" : tilt < -0.05 ? "−" : ""}${Math.abs(tilt).toFixed(1)} pp</span></div>`;
+  }).join("");
+  const r = F.run, c = F.checks || {};
+  const dur = (new Date(r.finished) - new Date(r.started)) / 60000;
+  const valid = F.agents.filter(a => a.valid).length;
+  const stats = [
+    ["Agents", F.agents.length, `${valid} of ${F.agents.length} passed the validator`],
+    ["AI calls", r.llm_calls, "across all desks"],
+    ["Run time", Math.round(dur) + " min", `${sgt(r.started)}–${sgt(r.finished)} SGT`],
+    ["Cost", "US$" + fmt(r.cost_usd), "for the whole run"],
+    ["Compliance", (c.compliance || "–").toUpperCase(), `${c.breaches ?? 0} breaches`],
+    ["Beta to P0", c.beta != null ? c.beta.toFixed(2) : "–", c.volatility != null ? `volatility ${(c.volatility * 100).toFixed(1)}% a year` : ""],
+  ];
+  $("#runStats").innerHTML = stats.map(([l, v, d]) => `<div class="card"><div class="l">${l}</div><div class="v num">${esc(v)}</div><div class="d" style="color:var(--muted)">${esc(d)}</div></div>`).join("");
+})();
+
+/* =================================================================
+   Pixel floor
+   ================================================================= */
+const W = 480, H = 378;
+const cv = $("#floor"), C = cv.getContext("2d");
+let g = C;
+let GHOST = null;
+const R = (x, y, w, h, c) => { g.fillStyle = GHOST || c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+function T(s, x, y, c, align = "left") { g.font = "8px Silkscreen"; g.fillStyle = c; g.textAlign = align; g.textBaseline = "top"; g.fillText(s, Math.round(x), Math.round(y)); }
+const tw = s => { g.font = "8px Silkscreen"; return Math.ceil(g.measureText(s).width); };
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let s = seed || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, v + amt));
+  return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+/* ----- looks ----- */
+const SKIN = ["#f6d5b8", "#eab894", "#d29a72", "#b07650", "#8a5636", "#f1c7a3", "#c58c64"];
+const HAIR = ["#22160f", "#3d2516", "#6b4226", "#b98a4e", "#141414", "#8f8f96", "#a8432a", "#e6dcc4", "#2d2440"];
+const STYLES = ["short", "side", "long", "bun", "spiky", "bald", "bob", "pony", "curly"];
+const OUTFIT = {
+  country:   {top: "#2f9e8f", kind: "shirt"},
+  strategy:  {top: "#5b4fc4", kind: "blazer", tie: "#f0c24b"},
+  sector:    {top: "#c2477a", kind: "sweater"},
+  committee: {top: "#272a36", kind: "blazer", tie: "#d94848"},
+  risk:      {top: "#c98a1c", kind: "vest"},
+  owner:     {top: "#3a6ea5", kind: "hoodie"},
+  redteam:   {top: "#a83232", kind: "blazer", tie: "#17171c"},
+  houses:    {top: "#3d7a5a", kind: "blazer", tie: "#e9edf6"},
+  news:      {top: "#d9822b", kind: "hoodie"},
+  research:  {top: "#4a7fb5", kind: "sweater"},
+  selection: {top: "#3d8a9a", kind: "sweater"},
+  style:     {top: "#8a5cc2", kind: "shirt"},
+};
+const PERSONA = {
+  country_us: {skin: "#f1c7a3", hair: "#6b4226", style: "short", glasses: false, beard: false},
+  country_europe: {skin: "#f6d5b8", hair: "#b98a4e", style: "long", glasses: true, beard: false},
+  country_japan: {skin: "#eab894", hair: "#141414", style: "side", glasses: true, beard: false},
+  country_china_hk: {skin: "#f1c7a3", hair: "#141414", style: "bob", glasses: false, beard: false},
+  country_singapore: {skin: "#d29a72", hair: "#22160f", style: "short", glasses: false, beard: false},
+  country_korea_taiwan: {skin: "#eab894", hair: "#22160f", style: "long", glasses: false, beard: false},
+  macro_strategist: {skin: "#f6d5b8", hair: "#8f8f96", style: "bald", glasses: false, beard: true},
+  rates_credit_strategist: {skin: "#f1c7a3", hair: "#c9c3b6", style: "side", glasses: false, beard: false},
+  fx_strategist: {skin: "#f6d5b8", hair: "#8f8f96", style: "bald", glasses: true, beard: false},
+  regional_equity_strategist: {skin: "#f1c7a3", hair: "#e6dcc4", style: "bald", glasses: false, beard: false},
+  us_sector_style_analyst: {skin: "#f6d5b8", hair: "#e6dcc4", style: "short", glasses: true, beard: false},
+  china_hk_sector_analyst: {skin: "#eab894", hair: "#141414", style: "side", glasses: true, beard: false},
+  ai_themes_analyst: {skin: "#f6d5b8", hair: "#b98a4e", style: "bob", glasses: false, beard: false},
+  cio: {skin: "#f1c7a3", hair: "#c9c3b6", style: "short", glasses: false, beard: false},
+  risk_manager: {skin: "#c58c64", hair: "#141414", style: "short", glasses: false, beard: true},
+  owner: {skin: "#eab894", hair: "#141414", style: "side", glasses: true, beard: false},
+  news_scout: {skin: "#f1c7a3", hair: "#6b4226", style: "spiky", glasses: false, beard: false},
+  red_team: {skin: "#f6d5b8", hair: "#a8432a", style: "long", glasses: false, beard: false},
+  meta_cio: {skin: "#d29a72", hair: "#22160f", style: "bun", glasses: true, beard: false},
+  technology: {skin: "#eab894", hair: "#141414", style: "short", glasses: true, beard: false},
+  communications_internet: {skin: "#c58c64", hair: "#2d2440", style: "spiky", glasses: false, beard: false},
+  financials: {skin: "#f1c7a3", hair: "#b98a4e", style: "bob", glasses: true, beard: false},
+  healthcare_staples: {skin: "#f6d5b8", hair: "#8f8f96", style: "side", glasses: false, beard: true},
+  consumer_discretionary: {skin: "#eab894", hair: "#a8432a", style: "pony", glasses: false, beard: false},
+  industrials_energy_materials: {skin: "#b07650", hair: "#141414", style: "short", glasses: false, beard: true},
+  real_estate_utilities: {skin: "#f1c7a3", hair: "#3d2516", style: "side", glasses: true, beard: false},
+  asia: {skin: "#eab894", hair: "#141414", style: "short", glasses: false, beard: false},
+  forensic: {skin: "#f1c7a3", hair: "#3d2516", style: "bob", glasses: true, beard: false},
+  shortside: {skin: "#eab894", hair: "#22160f", style: "long", glasses: false, beard: false},
+  etf_selector: {skin: "#d29a72", hair: "#141414", style: "short", glasses: true, beard: false},
+  style_value: {skin: "#f6d5b8", hair: "#b98a4e", style: "bun", glasses: false, beard: false},
+  style_contrarian: {skin: "#c58c64", hair: "#a8432a", style: "pony", glasses: false, beard: false},
+  style_trend: {skin: "#eab894", hair: "#22160f", style: "spiky", glasses: false, beard: false},
+  style_defensive: {skin: "#f1c7a3", hair: "#8f8f96", style: "bald", glasses: true, beard: true},
+};
+function looks(id, desk) {
+  const r = rng(hash(id)), pick = a => a[Math.floor(r() * a.length)];
+  const o = OUTFIT[desk] || OUTFIT.country;
+  return {skin: pick(SKIN), hair: pick(HAIR), style: pick(STYLES), glasses: r() < 0.32, beard: r() < 0.2,
+    pants: pick(["#26314b", "#3a3b45", "#6b5a40", "#1f2a3a", "#4b3a5c"]), shoe: "#17171c", ...o, ...(PERSONA[id] || {})};
+}
+
+/* ----- sprites ----- */
+function drawPerson(L, x, y, st = {}) {
+  const ox = Math.round(x) - 5, oy = Math.round(y) - 20 - (st.bob ? 1 : 0);
+  const P = (c, r, w, h, col) => R(ox + c, oy + r, w, h, col);
+  const hair = L.hair, skin = L.skin;
+  if (L.style === "long") P(1, 2, 8, 10, hair);
+  if (L.style === "bob") P(1, 2, 8, 7, hair);
+  if (L.style === "pony") P(8, 4, 2, 6, hair);
+  // legs
+  P(2, 15, 6, 1, L.pants);
+  const lL = st.frame === 1 ? 3 : 4, rL = st.frame === 2 ? 3 : 4;
+  P(2, 16, 2, lL - 1, L.pants); P(6, 16, 2, rL - 1, L.pants);
+  P(2, 15 + lL, 2, 1, L.shoe); P(6, 15 + rL, 2, 1, L.shoe);
+  // torso
+  const top = L.top, white = "#eef0f4";
+  if (L.kind === "blazer") { P(2, 10, 6, 5, top); P(4, 10, 2, 4, white); P(4, 10, 1, 4, L.tie); P(5, 10, 1, 1, L.tie); }
+  else if (L.kind === "vest") { P(2, 10, 6, 5, white); P(2, 11, 2, 4, top); P(6, 11, 2, 4, top); }
+  else if (L.kind === "hoodie") { P(2, 10, 6, 5, top); P(3, 10, 4, 1, shade(top, -30)); P(4, 11, 1, 2, "#dfe6f0"); P(5, 11, 1, 2, "#dfe6f0"); }
+  else if (L.kind === "sweater") { P(2, 10, 6, 5, top); P(3, 10, 4, 1, white); P(2, 14, 6, 1, shade(top, -25)); }
+  else { P(2, 10, 6, 5, top); P(4, 10, 2, 1, white); P(4, 12, 1, 1, shade(top, -35)); }
+  const sl = L.kind === "vest" ? white : top;
+  if (st.typing) { const t = st.typing; P(1, 10, 1, 3, sl); P(8, 10, 1, 3, sl); P(2, 12 + (t & 1), 1, 1, skin); P(7, 13 - (t & 1), 1, 1, skin); }
+  else { P(1, 10, 1, 4, sl); P(8, 10, 1, 4, sl); P(1, 14, 1, 1, skin); P(8, 14, 1, 1, skin); }
+  if (st.carry === "paper") { P(7, 11, 3, 4, "#f4f1e6"); P(8, 12, 1, 1, "#9aa"); P(8, 13, 1, 1, "#9aa"); }
+  if (st.carry === "cup") { P(8, 12, 2, 3, "#f4f1e6"); P(8, 12, 2, 1, "#6b3f22"); }
+  if (st.back) { P(2, 10, 6, 5, L.kind === "vest" ? white : top); }
+  // head
+  P(4, 9, 2, 1, shade(skin, -18));
+  P(2, 2, 6, 7, skin);
+  P(1, 5, 1, 2, skin); P(8, 5, 1, 2, skin);
+  switch (L.style) {
+    case "short": P(2, 1, 6, 2, hair); P(2, 3, 1, 1, hair); P(7, 3, 1, 1, hair); break;
+    case "side": P(2, 1, 6, 2, hair); P(2, 3, 3, 1, hair); P(2, 4, 1, 1, hair); break;
+    case "long": P(2, 1, 6, 2, hair); P(2, 3, 1, 4, hair); P(7, 3, 1, 4, hair); break;
+    case "bob": P(2, 1, 6, 2, hair); P(2, 3, 2, 1, hair); P(7, 3, 1, 2, hair); break;
+    case "bun": P(2, 1, 6, 2, hair); P(4, -1, 2, 2, hair); P(2, 3, 1, 1, hair); P(7, 3, 1, 1, hair); break;
+    case "spiky": P(2, 1, 6, 2, hair); P(2, 0, 1, 1, hair); P(4, 0, 1, 1, hair); P(6, 0, 1, 1, hair); P(3, -1, 1, 1, hair); P(5, -1, 1, 1, hair); P(7, 0, 1, 1, hair); break;
+    case "bald": P(2, 4, 1, 2, hair); P(7, 4, 1, 2, hair); P(4, 2, 2, 1, shade(skin, 22)); break;
+    case "pony": P(2, 1, 6, 2, hair); P(2, 3, 1, 1, hair); P(7, 3, 1, 2, hair); break;
+    case "curly": P(1, 1, 8, 2, hair); P(2, 0, 2, 1, hair); P(5, 0, 2, 1, hair); P(1, 3, 1, 2, hair); P(8, 3, 1, 2, hair); P(3, 3, 1, 1, hair); P(6, 3, 1, 1, hair); break;
+  }
+  if (st.back) { if (L.style === "bald") P(2, 4, 6, 3, hair); else P(2, 1, 6, 7, hair); P(1, 5, 1, 2, skin); P(8, 5, 1, 2, skin); return; }
+  // face
+  const eye = "#1b1b22";
+  if (L.glasses) { P(2, 5, 6, 1, "#2b2b35"); P(3, 5, 1, 1, st.blink ? "#2b2b35" : "#a9d6ff"); P(6, 5, 1, 1, st.blink ? "#2b2b35" : "#a9d6ff"); }
+  else if (st.blink) { P(3, 5, 1, 1, shade(skin, -40)); P(6, 5, 1, 1, shade(skin, -40)); }
+  else { P(3, 5, 1, 1, eye); P(6, 5, 1, 1, eye); }
+  P(2, 6, 1, 1, "#f3a3a0"); P(7, 6, 1, 1, "#f3a3a0");
+  if (L.beard) P(2, 7, 6, 2, hair);
+  P(4, 7, 2, st.talk ? 2 : 1, st.talk ? "#6b2a26" : shade(skin, -55));
+}
+const BOT = {data: {led: "#57f2a1", panel: "#1f6b4f"}, validator: {led: "#ffc857", panel: "#7a5a12"},
+  compliance: {led: "#5ad1ff", panel: "#1d5875"}, scorekeeper: {led: "#c29bff", panel: "#4b347a"}};
+function drawBot(kind, x, y, st = {}) {
+  const ox = Math.round(x) - 6, oy = Math.round(y) - 18, b = BOT[kind];
+  const P = (c, r, w, h, col) => R(ox + c, oy + r, w, h, col);
+  P(5, 0, 2, 3, "#7c8597"); P(5, -1, 2, 1, st.led ? b.led : "#3a3f4c");
+  P(1, 3, 10, 7, "#b3bccd"); P(2, 4, 8, 5, "#0f1d1a");
+  if (st.blink) { P(3, 6, 2, 1, shade(b.led, -80)); P(7, 6, 2, 1, shade(b.led, -80)); }
+  else { P(3, 5, 2, 2, b.led); P(7, 5, 2, 2, b.led); }
+  if (st.talk) P(5, 8, 2, 1, b.led);
+  P(0, 5, 1, 3, "#7c8597"); P(11, 5, 1, 3, "#7c8597");
+  P(3, 10, 6, 1, "#7c8597");
+  P(1, 11, 10, 5, "#99a3b6"); P(4, 12, 4, 2, b.panel); P(2, 12, 1, 3, "#7c8597"); P(9, 12, 1, 3, "#7c8597");
+  P(2, 16, 3, 2, "#2e323d"); P(7, 16, 3, 2, "#2e323d");
+}
+
+/* ----- layout ----- */
+const ZONES = [
+  {id: "pantry", x: 6, y: 64, w: 88, h: 70, label: "Pantry", rug: "#33403a", tiles: "#3a4842"},
+  {id: "country", x: 98, y: 64, w: 224, h: 70, label: "Country desk", rug: "#1f3a3e"},
+  {id: "validator", x: 326, y: 64, w: 66, h: 70, label: "Validator", rug: "#3a3322"},
+  {id: "data", x: 396, y: 64, w: 78, h: 70, label: "Data desk", rug: "#22304a"},
+  {id: "ic", x: 6, y: 222, w: 88, h: 64, label: "CIO room", rug: "#3a2a2a", glass: true, door: "top"},
+  {id: "owner", x: 6, y: 150, w: 88, h: 64, label: "CEO office", rug: "#203550", glass: true},
+  {id: "strategy", x: 98, y: 150, w: 152, h: 64, label: "Strategy desk", rug: "#2d2a4a"},
+  {id: "sector", x: 254, y: 150, w: 112, h: 64, label: "Sector desk", rug: "#3e2537"},
+  {id: "risk", x: 370, y: 150, w: 104, h: 64, label: "Risk desk", rug: "#3d3320"},
+  {id: "open", x: 98, y: 222, w: 188, h: 64, label: "", rug: "#262c3d"},
+  {id: "style", x: 290, y: 222, w: 124, h: 64, label: "Style desk", rug: "#352a45"},
+  {id: "board", x: 418, y: 222, w: 56, h: 64, label: "", rug: "#2a2640"},
+  {id: "pantry2", x: 6, y: 294, w: 88, h: 80, label: "Pantry", rug: "#33403a", tiles: "#3a4842"},
+  {id: "research", x: 98, y: 294, w: 232, h: 80, label: "Research room", rug: "#2c3a35"},
+  {id: "meeting", x: 334, y: 294, w: 140, h: 80, label: "", rug: "#2a2f4a", glass: true, door: "top"},
+];
+const AISLES = [142, 219, 290];
+// Row C seats (between the CIO room and the scoreboard) and the research room's long table:
+// four seats facing us, four with their backs to us, and Asia at the right-hand end.
+// The red team sits nearest the CIO room; the style desk has its own corner of the row.
+const ROWC = {red_team: 126, news_scout: 182, meta_cio: 244, style_value: 306, style_contrarian: 334, style_trend: 362, style_defensive: 390};
+const TABLE = {x: 168, w: 140, seats: [182, 210, 238, 266, 294], end: [316, 352]};
+const POD = {
+  technology: [182, 340], communications_internet: [210, 340], financials: [238, 340], healthcare_staples: [266, 340], consumer_discretionary: [294, 340],
+  industrials_energy_materials: [182, 366, 1], real_estate_utilities: [210, 366, 1], forensic: [238, 366, 1], shortside: [266, 366, 1], etf_selector: [294, 366, 1],
+  asia: TABLE.end,
+};
+// The meeting room: a screen on the wall, one table, three seats facing us (T), three with
+// their backs to us (B), and one at each end (E). Who sits where when the committee meets.
+const MEET = {
+  table: {x: 368, w: 72},
+  top: [380, 404, 428], ends: [356, 452],
+  seats: {owner: [356, 352, "E"], cio: [452, 352, "E"], macro_strategist: [380, 340, "T"], risk_manager: [404, 340, "T"], red_team: [428, 340, "T"],
+    rates_credit_strategist: [380, 366, "B"], regional_equity_strategist: [404, 366, "B"]},
+};
+const SEATS = {
+  country: i => [116 + i * 36, 120], strategy: i => [116 + i * 36, 204], sector: i => [274 + i * 36, 204],
+};
+const people = [], bots = {};
+const deskOrder = {country: ["country_us", "country_europe", "country_japan", "country_china_hk", "country_singapore", "country_korea_taiwan"],
+  strategy: ["macro_strategist", "rates_credit_strategist", "fx_strategist", "regional_equity_strategist"],
+  sector: ["us_sector_style_analyst", "china_hk_sector_analyst", "ai_themes_analyst"]};
+function homeOf(a) {
+  if (deskOrder[a.desk]) { const i = deskOrder[a.desk].indexOf(a.id); if (i >= 0) return SEATS[a.desk](i); }
+  if (a.id === "cio") return [80, 271];
+  if (a.id === "risk_manager") return [396, 204];
+  if (a.id in ROWC) return [ROWC[a.id], 267];
+  if (a.id in POD) return POD[a.id].slice(0, 2);
+  return [60, 204];
+}
+for (const a of F.agents) {
+  const [hx, hy] = homeOf(a);
+  people.push({...a, kind: "agent", L: looks(a.id, a.desk), hx, hy, x: hx, y: hy, path: [], seated: true, desk: a.desk, hasDesk: a.id in ROWC});
+}
+// Built agents that work outside the committee run. The news scout lives in the reports
+// pipeline, so it is not in the run's tables; the rest come from the snapshot when built.
+const STAFF = [{id: "news_scout", nick: "Booyah Jim", name: "News and events scout", label: "News", desk: "news"}, ...(F.staff || [])];
+for (const a of STAFF) {
+  const [hx, hy] = homeOf(a);
+  people.push({...a, kind: "staff", L: looks(a.id, a.desk), hx, hy, x: hx, y: hy, path: [], seated: true, hasDesk: !(a.id in POD), seatBack: !!(POD[a.id] || [])[2], back: !!(POD[a.id] || [])[2]});
+}
+const SIGNS = {news_scout: "News", red_team: "Red team", meta_cio: "House views"};
+const owner = {id: "owner", nick: "Fudoshin-san", label: "CEO", name: "CEO", desk: "owner", kind: "owner", L: looks("owner", "owner"), hx: 50, hy: 204, x: 50, y: 204, path: [], seated: true};
+people.push(owner);
+const botDefs = [["data", 456, 120, "Data desk", "Amazing Grace"], ["validator", 359, 122, "Validator", "Code Breaker"], ["compliance", 448, 204, "Compliance", "Three Laws"], ["scorekeeper", 445, 275, "Scorekeeper", "Johnny Minimax"]];
+for (const [k, x, y, name, nick] of botDefs) bots[k] = {id: "bot:" + k, kind: "bot", bot: k, name, nick, label: name, x, y, hx: x, hy: y, path: []};
+const byId = id => people.find(p => p.id === id);
+// Seats reserved for agents not built yet: {x, y, sign or key, name, text, desk?, back?}.
+const FUTURE = [];
+const futures = FUTURE.map(f => ({...f, kind: "future", id: "future:" + (f.sign || f.key), nick: f.name, label: f.sign || f.key, hx: f.x, hy: f.y, L: looks("future:" + (f.sign || f.key), "research")}));
+
+/* ----- scene state ----- */
+let clock = 0, speed = 2, playing = true, tick = 0, lamp = false;
+const papers = [], bubbles = new Map();
+let selected = null, hover = null;
+
+function say(ent, text, dur = 2.4, row = 0) { bubbles.set(ent, {text, until: clock + dur, row}); }
+function throwPaper(x0, y0, x1, y1, dur = 1.1, onLand) { papers.push({x0, y0, x1, y1, t0: clock, dur, onLand}); }
+function walkTo(p, x, y, onArrive) {
+  const aisle = AISLES.reduce((b, a) => Math.abs(a - (p.y + y) / 2) < Math.abs(b - (p.y + y) / 2) ? a : b);
+  p.path = Math.abs(p.y - y) < 4 && Math.abs(p.x - x) < 40 ? [[x, y]] : [[p.x, aisle], [x, aisle], [x, y]];
+  p.seated = false; p.onArrive = onArrive || null;
+}
+function walkPath(p, pts, onArrive) { p.path = pts.map(q => [...q]); p.seated = false; p.onArrive = onArrive || null; }
+function goHome(p, then) { walkTo(p, p.hx, p.hy, () => { p.seated = true; p.carry = null; p.back = !!p.seatBack; then && then(); }); }
+// To the meeting room: out of the office or desk to an aisle, along it to the corridor at
+// x 416, down to the bottom aisle, in through the door, round the table to the seat.
+function meetRoute(p, [sx, sy, side]) {
+  const r = p.id === "owner" ? [[46, 208], [46, 219], [416, 219], [416, 290]]
+    : p.id === "cio" ? [[80, 219], [416, 219], [416, 290]]
+    : p.hy <= 219 ? [[p.hx, 219], [416, 219], [416, 290]] : [[p.hx, 290]];
+  r.push([461, 290], [461, 310]);
+  if (side === "B") r.push([468, 362], [sx, 362], [sx, sy]); else r.push([sx, 320], [sx, sy]);
+  return r;
+}
+
+/* ----- script ----- */
+const stageAgents = d => F.agents.filter(a => d.includes(a.desk)).map(a => byId(a.id));
+const S1 = stageAgents(["country", "sector"]), S2 = stageAgents(["strategy"]);
+const cio = byId("cio"), riskP = byId("risk_manager"), red = byId("red_team");
+const tAt = list => Math.max(...list.map(a => +new Date(a.at)));
+const started = +new Date(F.run.started), finished = +new Date(F.run.finished);
+const realS1 = S1.length ? tAt(S1) : started, realS2 = S2.length ? tAt(S2) : realS1;
+const realRed = red ? +new Date(red.at) : realS2;
+const realCio = cio ? +new Date(cio.at) : realRed, realRisk = riskP ? +new Date(riskP.at) : realCio;
+const STAGES = [
+  {name: "Morning check", dur: 8, real: started - 60000},
+  {name: "Packets", dur: 4, real: started},
+  {name: "Country and sector desks", dur: 15, real: started + 30000},
+  {name: "Strategy desk", dur: 13, real: realS1 + 5000},
+  red && {name: "Red team", dur: 11, real: realS2 + 3000},
+  {name: "Investment committee", dur: 24, real: (red ? realRed : realS2) + 3000},
+  {name: "Risk and compliance", dur: 9, real: realCio + 3000},
+  {name: "Committee meeting", dur: 26, real: Math.max(realRisk, finished - 1000)},
+  {name: "After hours", dur: 15, real: finished + 60000},
+].filter(Boolean);
+const END_REAL = finished + 45 * 60000;
+let t = 0; for (const s of STAGES) { s.t0 = t; t += s.dur; }
+const TOTAL = t;
+let script = [], fired = 0;
+const ev = (at, fn) => script.push({at, fn});
+const logs = [];
+function log(text, kind = "", stageIdx = curStage()) { logs.unshift({time: sgt(new Date(realAt(clock)).toISOString()), text, kind}); if (logs.length > 60) logs.pop(); if (!selected) renderInspector(); }
+
+function buildScript() {
+  script = [];
+  const at = n => (STAGES.find(s => s.name === n) || {}).t0;
+  const [s0, s1, s2, s3, sR, s4, s5, s6, s7] = ["Morning check", "Packets", "Country and sector desks", "Strategy desk", "Red team", "Investment committee", "Risk and compliance", "Committee meeting", "After hours"].map(at);
+  const D = bots.data, V = bots.validator, K = bots.compliance;
+  ev(s0 + 0.2, () => { lamp = !!F.run.stress; log(`Run starts: ${F.run.kind} run for ${sgDate(F.run.as_of)}.`, "sys"); });
+  const morning = F.daily.filter(d => ["data", "stress", "tripwire"].includes(d.part)).slice(0, 4);
+  morning.forEach((d, i) => ev(s0 + 1 + i * 1.6, () => { say(D, d.msg.length > 26 ? d.msg.slice(0, 25) + "…" : d.msg, 2.2); log("Amazing Grace (data desk): " + d.msg, d.level === "warn" ? "warn" : "ok"); }));
+  // packets
+  ev(s1 + 0.1, () => log(`Data desk builds ${S1.length} packets of facts, each fact with the date it became known.`));
+  S1.forEach((p, i) => ev(s1 + 0.2 + i * 0.25, () => throwPaper(D.x + 8, D.y - 22, p.hx, p.hy - 14, 1.2)));
+  // stage 1: think, speak, validate
+  S1.forEach((p, i) => ev(s2 + 0.2 + i * 0.1, () => { p.thinking = true; say(p, "…", 4.2, i % 2); }));
+  ev(s2 + 0.4, () => log(`${S1.length} desks read their packets (Batch API).`, "sys"));
+  S1.forEach((p, i) => ev(s2 + 5 + i * 0.85, () => { p.thinking = false; say(p, topView(p, true), 2.6, i % 2); log(`<b>${esc(p.nick || p.name)}</b> (${esc(p.name)}): ${esc(topView(p))}`); }));
+  S1.forEach((p, i) => ev(s2 + 12.2 + i * 0.12, () => throwPaper(p.hx, p.hy - 14, V.x, V.y - 20, 0.9)));
+  ev(s2 + 13.8, () => { const ok = S1.filter(p => p.valid).length; say(V, `${ok}/${S1.length} valid`, 2.2); log(`Code Breaker (validator): ${ok} of ${S1.length} outputs valid; every cited number traced to its packet.`, "ok"); });
+  // stage 2: country views flow to strategists
+  ev(s3 + 0.1, () => log("Country views flow to the strategy desk."));
+  S1.filter(p => p.desk === "country").forEach((p, i) => ev(s3 + 0.2 + i * 0.2, () => { const q = S2[i % Math.max(1, S2.length)]; if (q) throwPaper(p.hx, p.hy - 14, q.hx, q.hy - 14, 1.3); }));
+  S2.forEach((p, i) => ev(s3 + 1.8 + i * 0.1, () => { p.thinking = true; say(p, "…", 4.5, i % 2); }));
+  S2.forEach((p, i) => ev(s3 + 6.6 + i * 1, () => { p.thinking = false; say(p, topView(p, true), 2.8, i % 2); log(`<b>${esc(p.nick || p.name)}</b> (${esc(p.name)}): ${esc(topView(p))}`); }));
+  S2.forEach((p, i) => ev(s3 + 11 + i * 0.12, () => throwPaper(p.hx, p.hy - 14, V.x, V.y - 20, 1.1)));
+  ev(s3 + 12.4, () => { const ok = S2.filter(p => p.valid).length; say(V, `${ok}/${S2.length} valid`, 2); log(`Code Breaker (validator): ${ok} of ${S2.length} strategy outputs valid.`, "ok"); });
+  // red team: code picks the biggest bet, the red team argues against it, the CIO must answer
+  if (red) {
+    const bet = `${red.target} ${red.tilt_pp > 0 ? "+" : "−"}${Math.abs(red.tilt_pp)} pp`;
+    ev(sR + 0.1, () => { log(`Code picks the committee's biggest bet for the red team to attack: ${esc(bet)}.`, "sys"); S2.forEach(p => throwPaper(p.hx, p.hy - 14, red.hx, red.hy - 14, 1.3)); });
+    ev(sR + 1.6, () => { red.thinking = true; say(red, "…", 4); });
+    ev(sR + 5.8, () => { red.thinking = false; say(red, topView(red, true), 2.8); log(`<b>${esc(red.nick)}</b> (red team): ${esc(topView(red))}, ${esc(red.conviction || "")} conviction.`); });
+    ev(sR + 7.4, () => throwPaper(red.hx, red.hy - 14, V.x, V.y - 20, 1.1));
+    ev(sR + 8.6, () => { say(V, red.valid ? "1/1 valid" : "rejected", 1.8); log(`Code Breaker (validator): the red team's answer is ${red.valid ? "valid" : "rejected"}.`, red.valid ? "ok" : "warn"); });
+    ev(sR + 9.4, () => { throwPaper(red.hx, red.hy - 14, 47, 249, 1.2); log("The red team's case goes to the CIO, who must answer it in writing."); });
+  }
+  // stage 3: IC
+  if (cio) {
+    ev(s4 + 0.1, () => { log("The CIO reads the desks' validated views, never their memos.", "sys"); S2.forEach(p => throwPaper(p.hx, p.hy - 14, 47, 249, 1.3)); });
+    ev(s4 + 1.4, () => walkPath(cio, [[80, 219], [96, 219], [96, 142], [438, 142], [438, 124]], () => { say(cio, "A few follow-up facts?", 2.2); say(D, "Here you go", 1.6); log(`${esc(cio.nick)} (CIO) asks the data desk for follow-up facts.`); }));
+    ev(s4 + 8.2, () => { cio.carry = "paper"; walkPath(cio, [[438, 142], [96, 142], [96, 219], [80, 219], [80, 271]], () => { cio.carry = null; cio.seated = true; }); });
+    [0, 1, 2].forEach(k => ev(s4 + 14.6 + k * 1.6, () => say(cio, `Run ${k + 1} of 3…`, 1.4)));
+    ev(s4 + 19.6, () => { say(cio, cio.override ? "Moving one sleeve" : "Majority: no override", 2.6); log(`<b>${esc(cio.nick)}</b> (CIO): three runs, majority vote. ${cio.override ? "Moves one sleeve." : "Accepts the formula, no override."}`); if (cio.main_risk) log(`${esc(cio.nick)}\u2019s main risk: ${esc(cio.main_risk)}`, "warn"); });
+    if (cio.red_team_reply) ev(s4 + 22, () => { const r = cio.red_team_reply.split(/(?<=\.)\s/)[0]; say(cio, "Re: red team", 1.8); log(`<b>${esc(cio.nick)}</b> answers the red team: ${esc(r)}`); });
+  }
+  // stage 4: risk
+  ev(s5 + 0.2, () => throwPaper(47, 249, riskP ? riskP.hx : 396, (riskP ? riskP.hy : 204) - 14, 1.2));
+  if (riskP) {
+    ev(s5 + 1.4, () => { riskP.thinking = true; say(riskP, "…", 3); });
+    ev(s5 + 4.4, () => { riskP.thinking = false; say(riskP, topView(riskP, true), 2.6); log(`<b>${esc(riskP.nick)}</b> (risk manager): call ${esc((riskP.call || "").toUpperCase())}. ${esc(riskP.main_risk || "")}`); });
+  }
+  ev(s5 + 6.4, () => { const c = F.checks || {}; say(K, `${(c.compliance || "?").toUpperCase()} beta ${c.beta ?? "?"}`, 2.4); log(`Three Laws (compliance): ${c.compliance || "?"}, ${c.breaches ?? 0} breaches, beta ${c.beta ?? "?"}.`, c.compliance === "pass" ? "ok" : "warn"); });
+  // stage 5: proposal
+  // the committee meets: the CEO, the CIO, risk, the red team and three strategists walk to
+  // the meeting room. Each says only its own recorded call; nobody argues on their behalf.
+  const attendees = Object.keys(MEET.seats).map(id => [byId(id), MEET.seats[id]]).filter(([p]) => p);
+  const routes = new Map();
+  ev(s6 + 0.2, () => { log(`The committee meets: ${cio ? esc(cio.nick) + " brings the proposal to " : "the proposal goes to "}Fudoshin-san in the meeting room.`, "sys"); if (cio) cio.carry = "paper"; });
+  attendees.forEach(([p, seat], i) => ev(s6 + 0.4 + i * 0.35, () => {
+    const r = meetRoute(p, seat); routes.set(p, r);
+    walkPath(p, r, () => { p.back = seat[2] === "B"; p.carry = null; });
+  }));
+  ev(s6 + 10.5, () => { meetingOn = true; log("On the screen: the proposed book against P0.", "sys"); });
+  if (cio) ev(s6 + 11.2, () => { say(cio, cio.override ? "One sleeve moved" : "Formula book, no override", 2.6); log(`<b>${esc(cio.nick)}</b> (CIO): ${cio.override ? "proposes the formula book with one sleeve moved." : "proposes the formula book, no override."}`); });
+  [red, riskP, byId("macro_strategist")].filter(p => p && MEET.seats[p.id]).forEach((p, i) => ev(s6 + 13.8 + i * 2.2, () => say(p, topView(p, true), 2.2)));
+  ev(s6 + 20.6, () => { say(owner, "Reviewing…", 2.6); log("Proposal sent to Fudoshin-san for approval. Nothing trades without a manual yes.", "ok"); });
+  attendees.forEach(([p], i) => ev(s6 + 23.2 + i * 0.3, () => {
+    const r = routes.get(p) || meetRoute(p, MEET.seats[p.id]);
+    walkPath(p, [...r].reverse().slice(1).concat([[p.hx, p.hy]]), () => { p.seated = true; p.back = !!p.seatBack; });
+  }));
+  // stage 6: after hours (decoration)
+  ev(s7 + 0.2, () => { lamp = false; meetingOn = false; say(owner, "Good work, team", 2.4); log("Run done. The next cycle is in two weeks.", "sys"); });
+  const BREAK = [
+    {at: [52, 88], bar: true, say: "What a view"}, {at: [68, 88], bar: true, say: "Is that the Flyer?"}, {at: [84, 88], bar: true, say: "MBS looks great"},
+    {at: [62, 120], say: "Kopi, please"}, {at: [78, 120], say: "Teh tarik for me"},
+  ];
+  [0, 2, 4, 6, 8].map(k => S1[k]).filter(Boolean).forEach((p, i) => {
+    const b = BREAK[i]; if (!b) return;
+    const route = b.bar ? [[p.x, 142], [44, 142], [44, 90], b.at] : [[p.x, 142], [b.at[0], 142], b.at];
+    ev(s7 + 1.2 + i * 0.6, () => walkPath(p, route, () => { p.back = !!b.bar; if (!b.bar) p.carry = "cup"; say(p, b.say, 2.4, i % 2); }));
+  });
+  ev(s7 + 2, () => log("Coffee break in the pantry, with a view of Marina Bay.", "sys"));
+  [["technology", [26, 362], "Kopi-O kosong"], ["financials", [48, 362], "Teh C siew dai"]].forEach(([id, at, line], i) => {
+    const p = byId(id); if (!p) return;
+    ev(s7 + 2.4 + i * 0.7, () => walkPath(p, [[p.hx, 320], [166, 320], [166, 290], [at[0], 290], at], () => { p.carry = "cup"; say(p, line, 2.4, i % 2); }));
+    ev(s7 + 11 + i * 0.5, () => walkPath(p, [[at[0], 290], [166, 290], [166, 320], [p.hx, 320], [p.hx, p.hy]], () => { p.carry = null; p.seated = true; p.back = !!p.seatBack; }));
+  });
+  script.sort((a, b) => a.at - b.at);
+}
+
+function curStage() { let i = 0; for (let k = 0; k < STAGES.length; k++) if (clock >= STAGES[k].t0) i = k; return i; }
+function realAt(c) {
+  const i = (() => { let i = 0; for (let k = 0; k < STAGES.length; k++) if (c >= STAGES[k].t0) i = k; return i; })();
+  const s = STAGES[i], nextReal = i + 1 < STAGES.length ? STAGES[i + 1].real : END_REAL;
+  const f = Math.min(1, (c - s.t0) / s.dur);
+  return s.real + (Math.max(s.real, nextReal) - s.real) * f;
+}
+function reset() {
+  clock = 0; fired = 0; papers.length = 0; bubbles.clear(); lamp = false; meetingOn = false;
+  for (const p of [...people, ...Object.values(bots)]) { p.x = p.hx; p.y = p.hy; p.path = []; p.seated = true; p.carry = null; p.thinking = false; p.onArrive = null; p.back = !!p.seatBack; }
+  buildScript();
+}
+
+/* ----- background (static, cached) ----- */
+const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
+function sky(hour) {
+  if (hour >= 7 && hour < 17) return ["#7fb6e6", "#b9daf2", false];
+  if (hour >= 17 && hour < 19.5) return ["#e98a5e", "#f6c27a", true];
+  if (hour >= 5.5 && hour < 7) return ["#6d6fae", "#f2a77b", true];
+  return ["#0c1433", "#1d2a57", true];
+}
+function drawBackground() {
+  g = bg.getContext("2d");
+  // floor
+  R(0, 58, W, H - 58, "#2a3248");
+  for (let y = 58; y < H; y += 8) for (let x = (y / 8) % 2 ? 0 : 8; x < W; x += 16) R(x, y, 8, 8, "#283046");
+  // wall
+  R(0, 0, W, 50, "#1d2236"); R(0, 0, W, 2, "#161a2a");
+  // windows with skyline
+  const now = new Date(), qh = new URLSearchParams(location.search).get("hour");
+  const hour = qh !== null && !isNaN(+qh) ? +qh % 24 : (now.getUTCHours() + 8 + now.getUTCMinutes() / 60) % 24;
+  const [top, bot, lit] = sky(hour);
+  // Singapore skyline across three panes: Flyer and Supertrees, Marina Bay Sands, Esplanade and Merlion
+  const X0 = 6, Y0 = 5, WW = 140, WH = 38, base = Y0 + WH - 5;
+  R(X0 - 2, Y0 - 2, WW + 4, WH + 4, "#11141f");
+  for (let k = 0; k < WH; k++) { g.fillStyle = k / WH < .6 ? top : bot; g.fillRect(X0, Y0 + k, WW, 1); }
+  const K = lit
+    ? {far: "#1a2242", sil: "#141b33", mbs: "#1f2a50", deck: "#2e3b70", win: "#ffd479", ring: "#7fd4ff", spoke: "#3d6f99", tree: "#d16bf0", trunk: "#4a3d72", dome: "#3b3550", spike: "#d8c27a", water: "#0d1a3a", glint: "#ffd479", stone: "#e9edf6", spray: "#9fd3ff", pool: "#7fd4ff"}
+    : {far: "#9db5cd", sil: "#5d7593", mbs: "#6f87a3", deck: "#8da3bd", win: "#c9dcef", ring: "#f4f7fb", spoke: "#c7d3e0", tree: "#4f8f4a", trunk: "#6b7f8c", dome: "#b9a57a", spike: "#8e7c52", water: "#4f86b8", glint: "#9cc9ec", stone: "#f4f6f8", spray: "#ffffff", pool: "#bfe3ff"};
+  const r = rng(77);
+  for (let x = X0; x < X0 + WW;) { const w = 3 + Math.floor(r() * 5), h = 4 + Math.floor(r() * 9); R(x, base - h, w, h, K.far); x += w + Math.floor(r() * 2); }
+  // CBD towers behind the Esplanade
+  [[126, 22, 6], [133, 28, 5], [139, 18, 6]].forEach(([x, h, w]) => {
+    R(x, base - h, w, h, K.sil);
+    if (lit) for (let yy = base - h + 2; yy < base - 1; yy += 3) for (let xx = x + 1; xx < x + w - 1; xx += 2) if (r() < .45) R(xx, yy, 1, 1, K.win);
+  });
+  // Singapore Flyer
+  const fx = 22, fy = Y0 + 14, rad = 11;
+  for (let k = 0; k < base - fy; k++) { R(fx - 1 - Math.floor(k / 3), fy + k, 1, 1, K.sil); R(fx + 1 + Math.floor(k / 3), fy + k, 1, 1, K.sil); }
+  for (let a = 0; a < 8; a++) { const t = a / 8 * Math.PI * 2; for (let k = 2; k < rad; k += 2) R(fx + Math.cos(t) * k, fy + Math.sin(t) * k, 1, 1, K.spoke); }
+  for (let a = 0; a < 72; a++) { const t = a / 72 * Math.PI * 2; R(fx + Math.cos(t) * rad, fy + Math.sin(t) * rad, 1, 1, K.ring); }
+  for (let a = 0; a < 14; a++) { const t = a / 14 * Math.PI * 2; R(fx + Math.cos(t) * rad - 1, fy + Math.sin(t) * rad, 2, 2, K.ring); }
+  R(fx - 1, fy - 1, 3, 3, K.ring);
+  R(fx - 9, base - 2, 19, 2, K.sil);
+  // Supertrees
+  [[36, 10], [41, 16], [46, 12]].forEach(([x, h]) => {
+    R(x, base - h, 1, h, K.trunk); R(x - 1, base - h + 2, 3, 1, K.trunk);
+    R(x - 2, base - h, 5, 1, K.tree); R(x - 3, base - h - 1, 7, 1, K.tree);
+  });
+  // Marina Bay Sands: three towers and the SkyPark
+  [61, 70, 79].forEach(x => {
+    R(x, base - 24, 5, 24, K.mbs); R(x + 4, base - 24, 1, 24, shade(K.mbs, lit ? 18 : -18));
+    if (lit) for (let yy = base - 22; yy < base - 1; yy += 2) for (let xx = x + 1; xx < x + 4; xx += 2) if (r() < .5) R(xx, yy, 1, 1, K.win);
+  });
+  R(58, base - 26, 30, 2, K.deck); R(87, base - 27, 6, 2, K.deck); R(62, base - 27, 18, 1, K.pool);
+  // Esplanade domes
+  const dome = (cx, w, h) => {
+    for (let dx = -w; dx <= w; dx++) {
+      const hh = Math.round(h * Math.sqrt(1 - (dx * dx) / (w * w)));
+      R(cx + dx, base - hh, 1, hh, K.dome);
+      for (let yy = base - hh + 1; yy < base - 1; yy += 2) if ((dx + yy) % 2 === 0) R(cx + dx, yy, 1, 1, K.spike);
+    }
+  };
+  dome(110, 7, 9); dome(121, 5, 7);
+  // Merlion on its pier, spouting into the bay
+  R(136, base - 1, 7, 1, K.stone); R(139, base - 6, 3, 5, K.stone); R(138, base - 9, 4, 3, K.stone); R(141, base - 7, 2, 2, K.stone);
+  for (let k = 1; k < 9; k++) R(138 - k, base - 8 + Math.max(0, Math.floor((k - 3) * (k - 3) / 4)) - (k < 3 ? 1 : 0), 1, 1, K.spray);
+  // the bay
+  R(X0, base, WW, Y0 + WH - base, K.water);
+  for (let x = X0; x < X0 + WW; x += 3) if (r() < .5) R(x, base + 1 + Math.floor(r() * 3), 2, 1, K.glint);
+  if (lit) [61, 70, 79].forEach(x => { R(x + 1, base + 1, 3, 1, K.win); R(x + 2, base + 3, 1, 1, K.win); });
+  // window mullions
+  R(50, Y0, 4, WH, "#11141f"); R(98, Y0, 4, WH, "#11141f");
+  // big screen frame (content drawn live)
+  R(156, 3, 168, 43, "#0b0d14");
+  // poster
+  R(424, 8, 48, 30, "#ffc857"); R(426, 10, 44, 26, "#1d2236");
+  T("FFTS", 448, 13, "#ffc857", "center"); T("AGENT", 448, 21, "#e9edf6", "center"); T("FUND", 448, 28, "#e9edf6", "center");
+  // trim + LED strip background
+  R(0, 50, W, 9, "#07080c"); R(0, 58, W, 1, "#3a4260");
+  // zones
+  for (const z of ZONES) {
+    if (z.rug) { R(z.x, z.y, z.w, z.h, z.rug); R(z.x, z.y, z.w, 1, shade(z.rug, 18)); }
+    if (z.tiles) for (let ty = z.y + 1; ty < z.y + z.h; ty += 6) for (let tx = z.x + ((ty - z.y) / 6 % 2 ? 6 : 0); tx < z.x + z.w; tx += 12) R(tx, ty, Math.min(6, z.x + z.w - tx), Math.min(6, z.y + z.h - ty), z.tiles);
+    if (z.glass) { R(z.x, z.y, z.w, 1, "#9fc3e6"); R(z.x, z.y, 1, z.h, "#9fc3e6"); R(z.x + z.w - 1, z.y, 1, z.h, "#9fc3e6"); R(z.x, z.y + z.h - 1, z.w, 1, "#9fc3e6"); if (z.door === "top") R(z.x + z.w - 22, z.y, 18, 1, z.rug); else R(z.x + 30, z.y + z.h - 1, 22, 1, z.rug); }
+    if (z.label) { const w = tw(z.label.toUpperCase()) + 8; R(z.x + 3, z.y + 3, w, 11, "#0e1220"); T(z.label.toUpperCase(), z.x + 7, z.y + 5, "#c9d1e4"); }
+  }
+  // data desk racks
+  for (let i = 0; i < 2; i++) { const rx = 400 + i * 18, ry = 80; R(rx, ry, 14, 40, "#141824"); R(rx + 1, ry + 1, 12, 38, "#1e2433"); for (let k = 0; k < 6; k++) R(rx + 2, ry + 3 + k * 6, 10, 4, "#2a3245"); }
+  // IC table
+  R(30, 253, 34, 10, "#7a4e2f"); R(28, 255, 38, 6, "#8f5c37"); R(30, 263, 34, 2, "#5b3a22");
+  // validator kiosk
+  R(346, 122, 26, 6, "#565f78"); R(348, 128, 22, 4, "#3e465c");
+  // pantry, under the skyline windows: a window bar with stools, a kitchenette, a sofa
+  R(44, 72, 48, 4, "#b07a4a"); R(44, 76, 48, 2, "#6e4529"); R(46, 72, 44, 1, "#d39a64");
+  for (const sx of [52, 68, 84]) { R(sx - 3, 86, 7, 2, "#c9ced8"); R(sx - 1, 88, 2, 5, "#7d88a6"); R(sx - 2, 93, 5, 1, "#7d88a6"); }
+  R(8, 82, 12, 24, "#dfe4ee"); R(8, 93, 12, 1, "#aab2c4"); R(18, 85, 1, 5, "#7d88a6"); R(18, 96, 1, 7, "#7d88a6");
+  R(22, 98, 18, 8, "#6b7286"); R(22, 96, 18, 2, "#cfd5e2");
+  R(23, 87, 8, 9, "#1d2130"); R(25, 89, 4, 2, "#ff6b4a"); R(26, 93, 2, 3, "#c9ced8");
+  R(33, 92, 3, 4, "#e9edf6"); R(37, 92, 2, 4, "#ffc857");
+  R(47, 108, 4, 13, "#9a4440"); R(87, 108, 4, 13, "#9a4440"); R(51, 108, 36, 6, "#b5524e"); R(51, 114, 36, 6, "#d0625d"); R(51, 120, 36, 1, "#7a3532");
+  R(58, 124, 22, 4, "#a0693f"); R(60, 128, 18, 1, "#6e4529"); R(62, 122, 3, 2, "#e9edf6"); R(73, 122, 3, 2, "#ffc857");
+  // second pantry, under the CIO room: a vending machine, a water cooler, a round table
+  R(72, 302, 16, 30, "#3a4a6a"); R(74, 305, 12, 18, "#9fd3ff"); for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) R(75 + j * 6, 306 + k * 6, 4, 4, ["#ff6b4a", "#ffc857", "#3fd18b"][(k + j) % 3]); R(74, 325, 12, 3, "#1d2130");
+  R(58, 318, 8, 14, "#dfe4ee"); R(59, 312, 6, 6, "#7fc4f0"); R(61, 324, 1, 2, "#7d88a6");
+  R(22, 344, 30, 5, "#a0693f"); R(22, 349, 30, 1, "#6e4529"); R(35, 350, 4, 8, "#6e4529"); R(30, 358, 14, 1, "#4f321d");
+  R(30, 342, 3, 2, "#e9edf6"); R(42, 342, 3, 2, "#ffc857");
+  // research room: the screener's whiteboard on the left wall
+  R(104, 310, 56, 30, "#c9ced8"); R(106, 312, 52, 26, "#f7f8fb"); T("SCREEN", 132, 312, "#4a7fb5", "center");
+  R(112, 340, 2, 8, "#7d88a6"); R(150, 340, 2, 8, "#7d88a6");
+  // meeting room: the wall screen's frame (its content is drawn live)
+  R(362, 297, 84, 22, "#0b0d14");
+
+  const plant = (x, y) => { R(x - 3, y, 7, 6, "#b4643c"); R(x - 4, y - 7, 9, 7, "#3f8f4f"); R(x - 2, y - 10, 5, 4, "#4fae60"); R(x - 1, y - 6, 1, 3, "#2c6b3a"); };
+  plant(318, 140); plant(8, 140); plant(14, 126); plant(42, 126); plant(86, 362); plant(14, 318); plant(344, 318); plant(464, 318);
+  // scoreboard
+  R(421, 235, 50, 22, "#e9edf6"); R(423, 237, 46, 18, "#f7f8fb"); T("SCORES", 446, 238, "#5b4fc4", "center"); T("SOON", 446, 247, "#8b92a8", "center");
+  g = C;
+}
+
+/* ----- per-frame drawing ----- */
+function drawDesk(x, y, on, seed) {
+  R(x - 6, y - 17, 12, 10, "#2c3040"); // chair back
+  return () => {
+    R(x - 12, y - 6, 30, 3, "#a87148"); R(x - 12, y - 3, 30, 5, "#7d5232"); R(x - 11, y + 2, 2, 3, "#4f321d"); R(x + 15, y + 2, 2, 3, "#4f321d");
+    R(x + 6, y - 18, 12, 10, "#0f1118"); R(x + 7, y - 17, 10, 8, on ? "#0d1f2a" : "#151a24"); R(x + 11, y - 8, 2, 2, "#0f1118");
+    if (on) for (let i = 0; i < 4; i++) { const h = 1 + ((seed + i * 7 + (tick >> 3)) % 5), up = ((seed >> i) + (tick >> 4)) & 1; R(x + 8 + i * 2, y - 11 - h, 1, h, up ? "#3fd18b" : "#ff6b6b"); }
+    R(x - 5, y - 6, 8, 1, "#2a2d38");
+    R(x - 10, y - 8, 3, 2, "#e9edf6");
+  };
+}
+function drawWallScreen() {
+  R(158, 5, 164, 39, "#08131d");
+  const reg = M.regime;
+  T("MARKET REGIME", 162, 7, "#5f7a99");
+  if (reg) {
+    const col = reg.label === "RISK_OFF" ? "#ff6b6b" : reg.label === "RISK_ON" ? "#3fd18b" : "#ffc857";
+    T(reg.label.replace("_", " "), 162, 16, col); T(reg.score.toFixed(2), 250, 16, "#c9d1e4", "right");
+    const h = reg.history, lo = Math.min(...h), hi = Math.max(...h);
+    for (let i = 1; i < h.length; i++) {
+      const x0 = 258 + (i - 1) * 60 / (h.length - 1), y0 = 26 - (h[i - 1] - lo) / (hi - lo || 1) * 18;
+      const y1 = 26 - (h[i] - lo) / (hi - lo || 1) * 18;
+      R(x0, Math.min(y0, y1), 2, Math.abs(y1 - y0) + 1, col);
+    }
+  }
+  const macro = M.macro.filter(m => m.unit !== "k").slice(0, 4);
+  const phase = Math.floor(tick / 240) % Math.max(1, Math.ceil(macro.length / 2));
+  macro.slice(phase * 2, phase * 2 + 2).forEach((m, i) => {
+    const d = m.value - m.prev, col = d > 0 ? "#3fd18b" : d < 0 ? "#ff6b6b" : "#93a0bd";
+    T(m.label.toUpperCase(), 162 + i * 80, 29, "#5f7a99");
+    T(fmt(m.value, 2) + (m.unit === "%" ? "%" : ""), 162 + i * 80, 36, col);
+  });
+}
+let ledText = "", ledW = 0;
+function buildLed() {
+  ledText = M.tape.map(t => `${t.label.toUpperCase()} ${fmt(t.last, t.last < 10 ? 4 : 2)} ${t.d1 >= 0 ? "+" : "-"}${Math.abs(t.d1 * 100).toFixed(2)}%`).join("   •   ") + "   •   ";
+  ledW = tw(ledText);
+}
+function drawLed() {
+  R(0, 50, W, 8, "#07080c");
+  if (!ledW) return;
+  const off = -((tick * 0.5) % ledW);
+  g.save(); g.beginPath(); g.rect(0, 50, W, 8); g.clip();
+  for (let base = off; base < W; base += ledW) {
+    let x = base;
+    for (const t of M.tape) {
+      const s = `${t.label.toUpperCase()} ${fmt(t.last, t.last < 10 ? 4 : 2)} `, d = `${t.d1 >= 0 ? "+" : "-"}${Math.abs(t.d1 * 100).toFixed(2)}%   •   `;
+      T(s, x, 50, "#ffc857"); x += tw(s); T(d, x, 50, t.d1 >= 0 ? "#3fd18b" : "#ff6b6b"); x += tw(d);
+    }
+  }
+  g.restore();
+}
+// The research room's whiteboard cycles through each desk's top names from the stock screen.
+const SCREEN = F.screen && F.screen.groups && F.screen.groups.length ? F.screen : null;
+const BOARD_SHORT = {technology: "TECH", communications_internet: "COMMS", financials: "FINANCE", healthcare_staples: "HEALTH", consumer_discretionary: "CONSUMER", industrials_energy_materials: "INDUSTRY", real_estate_utilities: "PROPERTY", asia: "ASIA"};
+const BOARD = {kind: "board", id: "board:screen", x: 132, y: 348, nick: "Stock screen", name: "Stock screen"};
+function drawScreenBoard() {
+  if (!SCREEN) { [24, 20, 17, 13, 10].forEach((w, k) => R(110, 321 + k * 3, w * 2, 2, k < 2 ? "#3fd18b" : "#9aa3b5")); return; }
+  const grp = SCREEN.groups[Math.floor(tick / 300) % SCREEN.groups.length];
+  T(BOARD_SHORT[grp.id] || grp.id.toUpperCase(), 132, 320, "#c2477a", "center");
+  T(grp.names.slice(0, 2).map(n => n.symbol.replace(/\.(HK|SI)$/, "")).join(" "), 132, 329, "#1d2233", "center");
+  if (hover === BOARD || selected === BOARD) { R(103, 309, 58, 1, "#ffc857"); R(103, 340, 58, 1, "#ffc857"); R(103, 309, 1, 32, "#ffc857"); R(160, 309, 1, 32, "#ffc857"); }
+}
+let meetingOn = false;
+const TILTS = Object.keys(F.book.targets || {}).map(k => [k, ((F.book.targets[k] || 0) - (F.book.p0[k] || 0)) * 100]).filter(t => Math.abs(t[1]) >= 0.05).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+function drawMeetingScreen() {
+  if (!meetingOn) { R(364, 299, 80, 18, "#141a2a"); T("MEETING ROOM", 404, 304, "#4a5578", "center"); return; }
+  R(364, 299, 80, 18, "#08131d"); T("PROPOSAL", 404, 299, "#ffc857", "center");
+  if (!TILTS.length) { T("NO TILTS", 404, 308, "#93a0bd", "center"); return; }
+  const [k, v] = TILTS[Math.floor(tick / 120) % TILTS.length];
+  T(`${k} ${v > 0 ? "+" : "-"}${Math.abs(v).toFixed(1)} PP`, 404, 308, v > 0 ? "#3fd18b" : "#ff6b6b", "center");
+}
+function drawClockLamp() {
+  R(332, 8, 40, 22, "#0b0d14"); R(334, 10, 36, 18, "#141a2a");
+  T(sgt(new Date(realAt(clock)).toISOString()).slice(0, 5), 352, 14, "#ffc857", "center");
+  T("SGT", 352, 32, "#5f6b88", "center");
+  const on = lamp && (tick >> 4) % 2 === 0;
+  R(384, 14, 12, 10, on ? "#ff4d4d" : "#4a2020"); R(382, 24, 16, 3, "#2b2f3d");
+  if (on) { g.fillStyle = "rgba(255,77,77,.18)"; g.fillRect(376, 6, 28, 26); }
+  T("STRESS", 390, 32, lamp ? "#ff6b6b" : "#5f6b88", "center");
+  // data rack LEDs
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 6; k++) { const on2 = ((hash("r" + i + k) + (tick >> 2)) % 7) < 3; R(14 + i * 18 + 8, 84 + k * 6, 2, 1, on2 ? "#57f2a1" : "#1d3b30"); }
+}
+function drawBubble(ent, b) {
+  const text = b.text === "…" ? ".".repeat(1 + ((tick >> 4) % 3)) : b.text;
+  const w = Math.max(14, tw(text) + 8), h = 12;
+  const head = ent.kind === "bot" ? ent.y - 20 : ent.y - 21;
+  let x = Math.round(ent.x - w / 2), y = Math.round(head - 14 - (b.row ? 11 : 0));
+  x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(60, y);
+  const border = ent.kind === "bot" ? BOT[ent.bot].led : "#2b2f3d";
+  R(x, y, w, h, border); R(x + 1, y + 1, w - 2, h - 2, "#fbfaf5");
+  R(Math.round(ent.x) - 1, y + h, 3, 1, border); R(Math.round(ent.x), y + h + 1, 1, 1 + (b.row ? 10 : 0), border);
+  T(text, x + 4, y + 2, "#1d2233");
+}
+function step(dt) {
+  clock += dt;
+  while (fired < script.length && script[fired].at <= clock) script[fired++].fn();
+  for (const [e, b] of bubbles) if (b.until < clock) bubbles.delete(e);
+  for (const p of [...people, ...Object.values(bots)]) {
+    if (!p.path.length) continue;
+    const [tx, ty] = p.path[0], dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), v = 62 * dt;
+    if (d <= v) { p.x = tx; p.y = ty; p.path.shift(); if (!p.path.length && p.onArrive) { const f = p.onArrive; p.onArrive = null; f(); } }
+    else { p.x += dx / d * v; p.y += dy / d * v; }
+  }
+  for (let i = papers.length - 1; i >= 0; i--) { const pp = papers[i]; if (clock - pp.t0 > pp.dur) { papers.splice(i, 1); pp.onLand && pp.onLand(); } }
+  if (clock >= TOTAL) reset();
+}
+function render() {
+  g = C;
+  C.drawImage(bg, 0, 0);
+  drawWallScreen(); drawLed(); drawClockLamp(); drawScreenBoard(); drawMeetingScreen();
+  const items = [];
+  const deskFor = p => p.kind !== "bot" && (deskOrder[p.desk] || p.hasDesk || p.id === "risk_manager" || p.id === "owner" || p.id === "cio");
+  for (const p of people) if (deskFor(p) && p.id !== "cio") {
+    const atDesk = p.seated && !p.path.length;
+    const front = drawDesk(p.hx, p.hy, atDesk && (p.thinking || p.id === "owner" || (tick >> 6) % 3 !== 0), hash(p.id) & 63);
+    items.push({y: p.hy + 0.5, f: front});
+  }
+  // the research room's long table: chairs behind the far-side seats and Asia's, then the
+  // table with a laptop per seat, then the chairs of the near-side seats (backs to us)
+  {
+    const {x: tx, w: twd, seats, end} = TABLE;
+    for (const x of seats) R(x - 6, 323, 12, 10, "#2c3040");
+    R(end[0] - 6, end[1] - 17, 12, 10, "#2c3040");
+    items.push({y: 340.5, f: () => {
+      R(tx, 335, twd, 13, "#a87148"); R(tx, 335, twd, 1, "#c48a5c"); R(tx, 348, twd, 3, "#7d5232");
+      R(tx + 2, 351, 2, 3, "#4f321d"); R(tx + twd - 4, 351, 2, 3, "#4f321d");
+      for (const x of seats) {
+        R(x - 4, 334, 9, 5, "#9aa3b5"); R(x, 336, 1, 1, "#e9edf6");
+        R(x - 4, 341, 9, 6, "#0f1118"); R(x - 3, 342, 7, 4, "#0d1f2a");
+        for (let i = 0; i < 3; i++) { const h = 1 + ((hash("p" + x) + i * 5 + (tick >> 4)) % 3); R(x - 2 + i * 2, 346 - h, 1, h, (i + (tick >> 5)) & 1 ? "#3fd18b" : "#ff6b6b"); }
+      }
+      R(tx + twd - 10, 338, 7, 6, "#0f1118"); R(tx + twd - 9, 339, 5, 4, "#0d1f2a");
+    }});
+    for (const x of seats) items.push({y: 366.6, f: () => { R(x - 5, 358, 10, 5, "#2c3040"); R(x - 5, 363, 10, 1, "#1d2130"); }});
+  }
+  // the meeting room's table: chairs behind the far side and at both ends, the table, then the
+  // chairs of the near side (backs to us)
+  {
+    const {x: mx, w: mw} = MEET.table;
+    for (const x of MEET.top) R(x - 6, 323, 12, 10, "#3a3f55");
+    for (const x of MEET.ends) R(x - 6, 335, 12, 10, "#3a3f55");
+    items.push({y: 340.5, f: () => {
+      R(mx + 4, 334, mw - 8, 1, "#e0c08a"); R(mx + 1, 335, mw - 2, 2, "#c8a16a"); R(mx, 337, mw, 9, "#c8a16a"); R(mx + 1, 346, mw - 2, 2, "#c8a16a"); R(mx + 4, 348, mw - 8, 3, "#8f6a3e"); R(mx + 1, 348, 3, 1, "#8f6a3e"); R(mx + mw - 4, 348, 3, 1, "#8f6a3e");
+      R(mx + 6, 351, 2, 3, "#5b3a22"); R(mx + mw - 8, 351, 2, 3, "#5b3a22");
+      if (meetingOn) for (const x of MEET.top) { R(x - 3, 338, 6, 4, "#f4f1e6"); R(x - 2, 339, 4, 1, "#9aa3b5"); }
+      R(mx + mw / 2 - 3, 342, 6, 2, "#2b2f3d");
+    }});
+    for (const x of MEET.top) items.push({y: 366.6, f: () => { R(x - 5, 358, 10, 5, "#3a3f55"); R(x - 5, 363, 10, 1, "#1d2130"); }});
+  }
+  // compliance + data bot desks
+  for (const k of ["compliance", "data"]) { const b = bots[k]; items.push({y: b.hy + 0.5, f: () => { R(b.hx - 12, b.hy - 6, 26, 3, "#8a8f9e"); R(b.hx - 12, b.hy - 3, 26, 5, "#5b6070"); }}); }
+  for (const p of people) {
+    const moving = p.path.length > 0, blink = ((tick + (hash(p.id) & 255)) % 220) < 6;
+    const st = {frame: moving ? 1 + ((tick >> 3) & 1) : 0, bob: moving && (tick >> 3) & 1, typing: p.thinking && !moving ? 1 + ((tick >> 2) & 1) : 0, talk: bubbles.has(p) && (tick >> 3) & 1, blink, carry: p.carry, back: p.back && !moving};
+    items.push({y: p.y, f: () => drawPerson(p.L, p.x, p.y, st), p});
+  }
+  for (const f of futures) {
+    if (f.desk) items.push({y: f.hy + 0.5, f: drawDesk(f.hx, f.hy, false, 0)});
+    items.push({y: f.y, f: () => { GHOST = f === hover || f === selected ? "#5d6f9c" : "#3f4c6e"; drawPerson(f.L, f.x, f.y, {back: f.back}); GHOST = null; }, p: f});
+  }
+  for (const b of Object.values(bots)) {
+    const st = {led: (tick >> 4) % 2 === 0, talk: bubbles.has(b) && (tick >> 3) & 1, blink: ((tick + (hash(b.id) & 255)) % 260) < 6};
+    items.push({y: b.y, f: () => drawBot(b.bot, b.x, b.y, st), p: b});
+  }
+  items.sort((a, b) => a.y - b.y).forEach(it => it.f());
+  // open seat signs
+  const sign = (x, text, col) => { const s = text.toUpperCase(), w = tw(s) + 6; R(x - w / 2, 225, w, 10, "#0e1220"); T(s, x - w / 2 + 3, 226, col); };
+  for (const f of futures) if (f.sign) sign(f.x, f.sign, "#7d88a6");
+  for (const p of people) if (SIGNS[p.id]) sign(p.hx, SIGNS[p.id], "#c9d1e4");
+  const si = curStage();
+  if (STAGES[si].name === "After hours") { const a = Math.min(0.45, (clock - STAGES[si].t0) / 3 * 0.45); g.fillStyle = `rgba(4,6,16,${a})`; g.fillRect(0, 59, W, H - 59); }
+  // papers
+  for (const pp of papers) {
+    const f = Math.min(1, (clock - pp.t0) / pp.dur), x = pp.x0 + (pp.x1 - pp.x0) * f, y = pp.y0 + (pp.y1 - pp.y0) * f - Math.sin(f * Math.PI) * 22;
+    R(x - 2, y - 2, 5, 4, "#f4f1e6"); R(x - 1, y - 1, 3, 1, "#9aa3b5");
+  }
+  // selection marker + hover name
+  for (const ent of [selected, hover]) {
+    if (!ent) continue;
+    const top = ent.kind === "board" ? 310 : ent.y - (ent.kind === "bot" ? 22 : 24);
+    if (ent === selected) { const by = top - 4 + ((tick >> 4) & 1); R(ent.x - 2, by, 5, 1, "#ffc857"); R(ent.x - 1, by + 1, 3, 1, "#ffc857"); R(ent.x, by + 2, 1, 1, "#ffc857"); }
+    if (!bubbles.has(ent)) { const s = (ent.kind === "future" ? (ent.nick !== ent.name ? ent.nick : ent.label) : ent.nick || ent.label || ent.name).toUpperCase(), w = tw(s) + 6; R(ent.x - w / 2, ent.y + 2, w, 10, "#0e1220"); T(s, ent.x - w / 2 + 3, ent.y + 3, "#ffc857"); }
+  }
+  for (const [e, b] of bubbles) drawBubble(e, b);
+  if (!playing) { R(0, 59, W, 11, "rgba(0,0,0,.55)"); T("PAUSED", W / 2, 61, "#ffc857", "center"); }
+}
+
+/* ----- HUD ----- */
+$("#pips").innerHTML = STAGES.map((s, i) => `<span class="pip" title="${esc(s.name)}"></span>`).join("");
+let lastStage = -1;
+function hud() {
+  const si = curStage();
+  $("#clock").textContent = sgt(new Date(realAt(clock)).toISOString());
+  if (si !== lastStage) {
+    lastStage = si; $("#stageName").textContent = STAGES[si].name;
+    [...$("#pips").children].forEach((p, i) => p.className = "pip" + (i < si ? " done" : i === si ? " on" : ""));
+  }
+}
+$("#play").onclick = () => { playing = !playing; $("#play").textContent = playing ? "❚❚" : "▶"; $("#play").setAttribute("aria-label", playing ? "Pause" : "Play"); };
+$("#restart").onclick = () => { logs.length = 0; reset(); if (!selected) renderInspector(); };
+document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => { speed = +b.dataset.speed; document.querySelectorAll("[data-speed]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+
+/* ----- picking ----- */
+function pick(ev) {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+  if (SCREEN && x > 103 && x < 161 && y > 309 && y < 341) return BOARD;
+  let best = null, bd = 1e9;
+  for (const e of [...people, ...Object.values(bots), ...futures]) {
+    if (x > e.x - 8 && x < e.x + 8 && y > e.y - 24 && y < e.y + 3) { const d = Math.abs(e.y - 10 - y); if (d < bd) { bd = d; best = e; } }
+  }
+  return best;
+}
+cv.addEventListener("mousemove", e => { hover = pick(e); cv.style.cursor = hover ? "pointer" : "default"; });
+cv.addEventListener("mouseleave", () => hover = null);
+cv.addEventListener("click", e => select(pick(e)));
+
+/* ----- portraits ----- */
+function portrait(ent, canvas) {
+  const pc = canvas.getContext("2d"); pc.clearRect(0, 0, canvas.width, canvas.height);
+  const prev = g; g = pc;
+  if (ent.kind === "board") { R(1, 3, 14, 10, "#c9ced8"); R(2, 4, 12, 8, "#f7f8fb"); [10, 8, 6].forEach((w, k) => R(3, 5 + k * 2, w, 1, k ? "#9aa3b5" : "#3fd18b")); R(4, 13, 1, 2, "#7d88a6"); R(11, 13, 1, 2, "#7d88a6"); }
+  else if (ent.kind === "bot") drawBot(ent.bot, 8, 21, {led: true});
+  else { GHOST = ent.kind === "future" ? "#5d6f9c" : null; drawPerson(ent.L, 8, 22, {}); GHOST = null; }
+  g = prev;
+}
+function mkPortrait(ent) { const c = document.createElement("canvas"); c.width = 16; c.height = 16; portrait(ent, c); return c; }
+
+/* ----- inspector ----- */
+const BOT_TEXT = {
+  data: "Code, not an AI. It checks that prices and macro data are fresh, pins the date every agent sees, and builds each agent its packet of facts.",
+  validator: "Code. Every number an agent cites must match a fact in its packet or a logged data read; an output that fails is rejected.",
+  compliance: "Code. It tests the proposal against fixed limits: region and currency bets, tracking error, and beta to the Core portfolio.",
+  scorekeeper: "Code. It grades every call once its horizon closes and keeps each desk's track record. First grades come after the first live cycles.",
+};
+const RESEARCH = "Studies one company at a time against its sector peers: the business, the numbers as first reported, the valuation and the latest filing. It keeps a file on every stock it covers and updates it when new results come out. Its scores are graded against a plain screener; they don't move the portfolio.";
+const STYLE_TEXT = "One of the style experts. Each votes on the stocks the researchers rate best, through its own lens, without seeing the others' votes. Their votes are graded against what the stocks do next.";
+const STAFF_TEXT = {
+  style_value: "Its lens is value and quality: sound businesses at a fair price.",
+  style_contrarian: "Its lens is contrarian: it looks for what the crowd has given up on.",
+  style_trend: "Its lens is trend: it favours what is already moving its way.",
+  style_defensive: "Its lens is defensive: steady earnings and strong balance sheets.",
+  forensic: "Checks whether a company's reported numbers can be trusted, not whether the business is good. Code tests each filing for warning signs such as restatements; when one trips, it reads the accounts, and a red flag rules the stock out.",
+  shortside: "Asks what short sellers know about a stock. When code sees heavy short interest, it reads the case and calls the stock clear, worth watching, or crowded. Its call is a caution, never a veto, and the fund never sells short.",
+  etf_selector: "Picks which fund should hold each part of the portfolio. The desks decide how much of each asset class to hold; it looks for the fund that gives the same exposure at the lowest cost.",
+  news_scout: "Collects pages from official sources such as central banks and statistics offices, plus news headlines, and writes them up as short dated events for the desks to read. The desks never browse the web themselves.",
+  meta_cio: "Reads the published outlooks of banks and asset managers, then writes a monthly brief and an idea book for the CEO: what the houses think, where they disagree and what looks crowded. The brief never reaches the committee, so outside opinion can't make the desks herd.",
+  technology: "Covers technology companies.",
+  communications_internet: "Covers telecoms, media and internet companies.",
+  financials: "Covers banks, insurers and other financial companies.",
+  healthcare_staples: "Covers healthcare and consumer staples companies.",
+  consumer_discretionary: "Covers retailers, carmakers, travel and other consumer companies.",
+  industrials_energy_materials: "Covers industrial, energy and materials companies.",
+  real_estate_utilities: "Covers property companies, REITs and utilities.",
+  asia: "Gives a second opinion on every Asian company the team covers, next to the file from its sector researcher.",
+};
+const ROLE_TEXT = {red_team: "Code picks the committee's biggest bet. The red team argues against it in writing before the CIO decides, and the CIO must answer."};
+function viewsHtml(a) {
+  const v = a.views || [];
+  if (!v.length) return "";
+  if (v[0].score == null) {
+    const ranked = [...v].sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99));
+    return `<h4>Ranking</h4><ol class="ranks">${ranked.map(x => `<li>${esc(pretty(x.item))}<span class="conv ${esc(x.conviction)}" title="${esc(x.conviction)} conviction"></span></li>`).join("")}</ol>`;
+  }
+  const up = cssVar("--up"), down = cssVar("--down");
+  return `<h4>Scores (−2 to +2)</h4><div class="views">${v.map(x => {
+    const s = x.score || 0, w = Math.abs(s) / 2 * 50;
+    return `<div class="vrow" title="${esc(x.risk || "")}"><span class="it">${esc(pretty(x.item))}<span class="conv ${esc(x.conviction)}" title="${esc(x.conviction)} conviction"></span></span>
+      <span class="scale"><i style="left:${s >= 0 ? 50 : 50 - w}%;width:${w}%;background:${s >= 0 ? up : down}"></i></span><span class="sc ${s > 0 ? "up" : s < 0 ? "down" : "flat"}">${signed(s)}</span></div>`;
+  }).join("")}</div><p style="color:var(--faint);font-size:12px;margin:8px 0 0">Dot: <span class="conv low"></span> low <span class="conv medium"></span> medium <span class="conv high"></span> high conviction</p>`;
+}
+function memoHtml(a) {
+  if (!a.memo) return "";
+  const paras = a.memo.split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join("");
+  return `<details open><summary>What it was thinking</summary><div class="in">${paras}</div></details>`;
+}
+const MARKET = {US: "US", HK: "Hong Kong", SG: "Singapore"};
+function stockList(names) {
+  return `<ol class="stocks">${names.map(n => `<li><span class="tk">${esc(n.symbol)}</span> ${esc(n.name)}<span class="mk">${esc(MARKET[n.market] || n.market)}</span>${n.file ? `<p class="th">Researcher's score ${n.file.score > 0 ? "+" : ""}${esc(n.file.score)}: ${esc(n.file.thesis)}</p>` : ""}</li>`).join("")}</ol>`;
+}
+const CAUTION = `<div class="say caution"><span class="lbl">Not a recommendation</span>A ranking made by code from public company data. It is not advice to buy or sell any stock and says nothing reliable about future returns.</div>`;
+function renderInspector() {
+  const box = $("#inspector");
+  if (!selected) {
+    box.innerHTML = `<div class="insp-head"><div><h3>Floor log</h3><p>${esc(STAGES[curStage()].name)} · ${esc(F.run.kind)} run, ${esc(sgDate(F.run.as_of))}</p></div></div>
+      <div class="insp-body"><ul class="log">${logs.map((l, i) => `<li class="${l.kind}${i === 0 ? " fresh" : ""}"><time>${esc(l.time)}</time><span>${l.text}</span></li>`).join("") || `<li class="sys"><time></time><span>Waiting for the run to start…</span></li>`}</ul></div>`;
+    return;
+  }
+  const e = selected;
+  let body = "", sub = "";
+  if (e.kind === "future") {
+    sub = `${e.nick !== e.name ? e.name + " · " : ""}not built yet`;
+    body = `<div class="say">${esc(e.text)}</div><p style="color:var(--muted);margin:0">The floor only shows agents that exist in the fund's database, so this seat stays empty until the agent is built and has run.</p>`;
+  } else if (e.kind === "bot") {
+    sub = `${e.name} · code, not an agent`;
+    body = `<div class="say">${esc(BOT_TEXT[e.bot])}</div>`;
+    if (e.bot === "data") body += `<h4>Morning check, ${esc(F.daily[0]?.day || "")}</h4><ul class="log">${F.daily.map(d => `<li class="${d.level === "warn" ? "warn" : "ok"}"><time>${esc(d.part)}</time><span>${esc(d.msg)}</span></li>`).join("")}</ul>`;
+    if (e.bot === "validator") body += `<h4>This run</h4><table class="ev">${F.agents.map(a => `<tr><td>${esc(a.name)}</td><td class="${a.valid ? "up" : "down"}">${a.valid ? "valid" : "rejected"}</td></tr>`).join("")}</table>`;
+    if (e.bot === "compliance") { const c = F.checks || {}; body += `<dl class="kv"><dt>Result</dt><dd>${esc((c.compliance || "–").toUpperCase())}</dd><dt>Breaches</dt><dd>${c.breaches ?? 0}</dd><dt>Beta to P0</dt><dd class="num">${c.beta ?? "–"}</dd><dt>Volatility</dt><dd class="num">${c.volatility != null ? (c.volatility * 100).toFixed(1) + "%" : "–"}</dd></dl>`; }
+  } else if (e.kind === "board") {
+    sub = `Ranked by code · screen of ${sgDate(SCREEN.as_of)}`;
+    const anyFile = SCREEN.groups.some(g => g.names.some(n => n.file));
+    body = CAUTION + `<p style="color:var(--muted);margin:0 0 12px">Code ranks listed companies sector by sector and gives each researcher a shortlist to study. These are the top names on each list.${anyFile ? " Where a researcher has written a file on a company, its score (−2 to +2) and the start of its thesis appear under the name." : " The researchers' own scores and notes will appear under each name once they have written their files."}</p>`
+      + SCREEN.groups.map(g => `<h4>${esc(g.nick)} · ${esc(g.name.replace(/ researcher$/, ""))}</h4>${stockList(g.names)}`).join("");
+  } else if (e.kind === "staff") {
+    sub = e.model ? `${e.name} · ${model(e.model)} · v${e.version}` : e.name;
+    const text = e.desk === "research" ? `${STAFF_TEXT[e.id] || ""} ${RESEARCH}` : e.desk === "style" ? `${STYLE_TEXT} ${STAFF_TEXT[e.id] || ""}` : STAFF_TEXT[e.id] || "";
+    body = `<div class="say">${esc(text)}</div><p style="color:var(--muted);margin:0">This replay shows a committee run. ${esc(e.nick)} works on a separate schedule, outside it, so nothing from this desk appears in the replay.</p>`;
+    const grp = SCREEN && SCREEN.groups.find(g => g.id === e.id);
+    if (grp) body += `<h4>Top of the shortlist · screen of ${esc(sgDate(SCREEN.as_of))}</h4>${stockList(grp.names)}${CAUTION}`;
+  } else if (e.kind === "owner") {
+    sub = "CEO · human";
+    body = `<div class="say">The CEO and the one person behind the fund. Every proposal lands on this desk; nothing is traded without a manual yes, and orders are placed by hand.</div>`;
+  } else {
+    const a = e;
+    sub = `${a.name} · ${model(a.model)} · v${a.version} · US$${fmt(a.cost_usd, 3)}`;
+    body = `${ROLE_TEXT[a.id] ? `<p style="color:var(--muted);margin:0 0 10px">${esc(ROLE_TEXT[a.id])}</p>` : ""}<div class="say"><span class="lbl">Headline</span>${esc(topView(a))}</div>
+      ${a.red_team_reply ? `<div class="say"><span class="lbl">Reply to the red team</span>${esc(a.red_team_reply)}</div>` : ""}
+      <dl class="kv"><dt>Validator</dt><dd class="${a.valid ? "up" : "down"}">${a.valid ? "valid" : "rejected"}</dd>
+      ${a.claim && a.conviction ? `<dt>Conviction</dt><dd>${esc(a.conviction)}</dd>` : ""}
+      <dt>AI calls</dt><dd class="num">${a.calls}</dd>
+      <dt>Changed since last</dt><dd>${esc(a.changed || "–")}</dd></dl>
+      ${a.main_risk ? `<div class="say"><span class="lbl">Main risk</span>${esc(a.main_risk)}</div>` : ""}
+      ${viewsHtml(a)}${memoHtml(a)}`;
+  }
+  box.innerHTML = `<div class="insp-head"><canvas width="16" height="16"></canvas><div><h3>${esc(e.nick || e.name)}</h3><p>${esc(sub)}</p></div><button aria-label="Back to the floor log">×</button></div><div class="insp-body">${body}</div>`;
+  portrait(e, $("canvas", box));
+  $("button", box).onclick = () => select(null);
+}
+function select(ent) { selected = ent; renderInspector(); }
+
+/* ----- desk cards ----- */
+(function deskCards() {
+  const groups = [["Country desk", "country"], ["Strategy desk", "strategy"], ["Sector desk", "sector"], ["Red team", "redteam"], ["Investment committee", "committee"], ["Risk desk", "risk"]];
+  const box = $("#deskCards");
+  for (const [title, d] of groups) {
+    const list = people.filter(p => p.desk === d && p.kind === "agent");
+    if (!list.length) continue;
+    box.insertAdjacentHTML("beforeend", `<div class="desk-group">${title}</div>`);
+    for (const p of list) {
+      const btn = document.createElement("button");
+      btn.className = "desk-card";
+      btn.innerHTML = `<span></span><span><span class="n">${esc(p.nick || p.name)}</span><br><span class="m">${esc(p.name)} · ${esc(model(p.model))}</span><br><span class="t">${esc(topView(p))}</span></span>`;
+      btn.firstChild.replaceWith(mkPortrait(p));
+      btn.onclick = () => { select(p); document.getElementById("floor-sec").scrollIntoView({behavior: "smooth"}); };
+      box.appendChild(btn);
+    }
+  }
+  box.insertAdjacentHTML("beforeend", `<div class="desk-group">Code (not agents)</div>`);
+  for (const b of Object.values(bots)) {
+    const btn = document.createElement("button");
+    btn.className = "desk-card";
+    btn.innerHTML = `<span></span><span><span class="n">${esc(b.nick)}</span><br><span class="m">${esc(b.name)} · code</span></span>`;
+    btn.firstChild.replaceWith(mkPortrait(b));
+    btn.onclick = () => { select(b); document.getElementById("floor-sec").scrollIntoView({behavior: "smooth"}); };
+    box.appendChild(btn);
+  }
+  const card = (ent, n, m, t) => {
+    const btn = document.createElement("button");
+    btn.className = "desk-card";
+    btn.innerHTML = `<span></span><span><span class="n">${esc(n)}</span><br><span class="m">${esc(m)}</span><br><span class="t">${esc(t)}</span></span>`;
+    btn.firstChild.replaceWith(mkPortrait(ent));
+    btn.onclick = () => { select(ent); document.getElementById("floor-sec").scrollIntoView({behavior: "smooth"}); };
+    box.appendChild(btn);
+  };
+  box.insertAdjacentHTML("beforeend", `<div class="desk-group">The CEO</div>`);
+  card(owner, "Fudoshin-san", "CEO · human", "Approves every proposal");
+  const staff = people.filter(p => p.kind === "staff");
+  const room = p => p.desk === "research" || p.desk === "selection";
+  for (const [title, list] of [["Outside the committee run", staff.filter(p => !room(p) && p.desk !== "style")], ["Style desk", staff.filter(p => p.desk === "style")], ["Research room", staff.filter(room)]]) {
+    if (!list.length) continue;
+    box.insertAdjacentHTML("beforeend", `<div class="desk-group">${title}</div>`);
+    for (const p of list) card(p, p.nick, p.model ? `${p.name} · ${model(p.model)}` : p.name, "Works on its own schedule");
+    if (title === "Research room" && SCREEN) card(BOARD, "Stock screen", "Ranked by code", "Top names for each researcher");
+  }
+  if (futures.length) box.insertAdjacentHTML("beforeend", `<div class="desk-group">Future hires (not built yet)</div>`);
+  for (const f of futures) card(f, f.nick, f.nick !== f.name ? f.name : "Future hire", "Seat reserved");
+})();
+
+/* ----- brand mark ----- */
+(function mark() { const c = $("#mark"), p = c.getContext("2d"), prev = g; g = p; drawPerson(cio.L || looks("cio", "committee"), 7, 21, {}); g = prev; })();
+
+/* ----- the log panel matches the floor's height (canvas + controls) ----- */
+(function matchHeights() {
+  const stageEl = document.querySelector(".stage"), insp = $("#inspector");
+  const fit = () => insp.style.setProperty("--stage-h", stageEl.offsetHeight + "px");
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stageEl);
+  addEventListener("resize", fit);
+  fit();
+})();
+
+/* ----- loop ----- */
+let last = performance.now();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) { step(dt * speed * 0.5); tick++; }
+  render(); hud();
+  requestAnimationFrame(frame);
+}
+(document.fonts ? document.fonts.load("8px Silkscreen") : Promise.resolve()).catch(() => {}).then(() => {
+  g = C; C.imageSmoothingEnabled = false;
+  drawBackground(); buildLed(); reset(); renderInspector();
+  if (reduced) { speed = 1; }
+  requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>
