@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFTS Agentic Portfolio</title>
+<meta name="description" content="A multi-agent research fund in Singapore. Watch its AI agents replay a recorded cycle on a pixel trading floor, and see how the fund did.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e18;--panel:#111727;--panel-2:#161e31;--line:#232c44;--line-2:#2f3a57;
+  --text:#e9edf6;--muted:#93a0bd;--faint:#5f6b88;
+  --accent:#ffc857;--accent-ink:#1a1405;--up:#3fd18b;--down:#ff6b6b;--flat:#93a0bd;
+  --chip:#1a2238;--shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  --mono:'JetBrains Mono',ui-monospace,monospace;--pixel:'Silkscreen',monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f1ea;--panel:#fffdf8;--panel-2:#f7f3ea;--line:#e4ddcd;--line-2:#d6ccb6;
+    --text:#1d2233;--muted:#5e6680;--faint:#8b92a8;
+    --accent:#b7791f;--accent-ink:#fff;--up:#16955a;--down:#d23f3f;--flat:#5e6680;--chip:#efe9dc;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f4f1ea;--panel:#fffdf8;--panel-2:#f7f3ea;--line:#e4ddcd;--line-2:#d6ccb6;
+  --text:#1d2233;--muted:#5e6680;--faint:#8b92a8;
+  --accent:#b7791f;--accent-ink:#fff;--up:#16955a;--down:#d23f3f;--flat:#5e6680;--chip:#efe9dc;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1380px;margin:0 auto;padding:0 16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--flat)}
+
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.brand-mark{width:28px;height:28px;image-rendering:pixelated}
+.brand b{font-family:var(--pixel);font-weight:400;font-size:17px;letter-spacing:.5px}
+.brand span{color:var(--muted);font-size:13px}
+nav{margin-left:auto;display:flex;gap:4px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
+nav a:hover{color:var(--text);background:var(--panel-2)}
+@media (max-width:760px){.bar{height:auto;flex-wrap:wrap;gap:4px;padding-top:8px;padding-bottom:6px}nav{margin-left:0;width:100%;overflow-x:auto}nav a{padding:5px 8px;white-space:nowrap}.brand span{display:none}}
+
+.tape{border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden;white-space:nowrap;height:34px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tape-track{display:inline-flex;gap:28px;padding-left:28px;animation:tape 70s linear infinite}
+.tape:hover .tape-track{animation-play-state:paused}
+.tape-item{font-size:13px;display:inline-flex;gap:8px;align-items:baseline}
+.tape-item .l{color:var(--muted)}
+@keyframes tape{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.tape-track{animation:none}}
+
+.hero{padding:28px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.hero h1{margin:0 0 6px;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.3px}
+.hero p{margin:0;color:var(--muted);max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.dot.red{background:var(--down);box-shadow:0 0 0 3px color-mix(in srgb,var(--down) 25%,transparent)}
+.dot.green{background:var(--up)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.chips{justify-content:flex-start}}
+
+.floor-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media (max-width:980px){.floor-grid{grid-template-columns:1fr}}
+.stage{background:#0b0d14;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#floorCanvas{display:block;width:100%;aspect-ratio:480/378;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;background:#141a2a}
+.hud{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #1d2335;background:#0e121d;color:#c9d1e4;flex-wrap:wrap}
+.hud button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:30px;padding:0 9px;border-radius:8px;border:1px solid #2a3350;color:#e9edf6;font-size:13px;font-family:Inter,sans-serif}
+.hud button:hover{background:#1a2135}
+.hud button[aria-pressed="true"]{background:#ffc857;color:#1a1405;border-color:#ffc857}
+.hud .clock{font-family:var(--pixel);font-size:15px;color:#ffc857;min-width:92px}
+.pips{display:flex;gap:4px;flex:1;min-width:160px}
+.pip{flex:1;height:6px;border-radius:3px;background:#232b42;position:relative}
+.pip.done{background:#4a5677}.pip.on{background:#ffc857}
+.stage-name{font-size:13px;color:#e9edf6;min-width:150px;text-align:right}
+@media (max-width:600px){.stage-name{min-width:0;text-align:left;flex-basis:100%}}
+.hint{font-size:12.5px;color:var(--faint);margin:8px 2px 0}
+
+.inspector{background:var(--panel);border:1px solid var(--line);border-radius:14px;height:var(--stage-h,520px);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:980px){.inspector{height:480px}}
+.insp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.insp-head canvas{width:48px;height:48px;image-rendering:pixelated;background:var(--panel-2);border-radius:10px;border:1px solid var(--line);flex:none}
+.insp-head h3{margin:0;font-size:15px;font-weight:600}
+.insp-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.insp-head button{all:unset;cursor:pointer;margin-left:auto;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px;border-radius:6px}
+.insp-head button:hover{background:var(--panel-2);color:var(--text)}
+.profile{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);z-index:60;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.35)}
+.profile[hidden],.scrim[hidden]{display:none}
+.profile .insp-head canvas{width:48px;height:48px}
+.profile .pnav{margin-left:auto;display:flex;gap:4px}
+.profile .pnav button{all:unset;cursor:pointer;color:var(--muted);font-size:20px;line-height:1;padding:4px 9px;border-radius:6px}
+.profile .pnav button:hover:not(:disabled),.profile .pnav button:focus-visible{background:var(--panel-2);color:var(--text)}
+.profile .pnav button:disabled{opacity:.3;cursor:default}
+.profile table.hm{margin-top:4px}
+td.chg.new{color:var(--s3);font-weight:600}
+span.chg.new{color:var(--s3);font-weight:600}
+.chg.out{color:var(--muted);font-style:italic}
+table.chgt{width:auto;min-width:50%}
+table.chgt td.chg{min-width:84px;text-align:right}
+.chg.up{color:var(--s3)}.chg.down{color:var(--s2)}
+span.chg{padding:0 5px;font-size:12px}
+table.chgt td,table.chgt th{white-space:nowrap}
+ul.moves{font-size:13px;margin:6px 0 10px}
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(4,6,16,.45)}
+body.noscroll{overflow:hidden}
+.insp-body{padding:12px 16px 16px;overflow:auto;font-size:13.5px;flex:1;min-height:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
+.say{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.say .lbl{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
+h4{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);font-weight:500;margin:16px 0 8px}
+.views{display:flex;flex-direction:column;gap:6px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 22px;gap:8px;align-items:center}
+.vrow .it{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.vrow .it{white-space:normal;overflow-wrap:anywhere}}
+.scale{position:relative;height:8px;background:var(--panel-2);border-radius:4px;border:1px solid var(--line)}
+.scale::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line-2)}
+.scale i{position:absolute;top:0;bottom:0;border-radius:3px}
+.vrow .sc{font-family:var(--mono);text-align:right;font-size:12.5px}
+.conv{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:4px;vertical-align:middle;background:var(--line-2)}
+.conv.medium{background:var(--muted)}.conv.high{background:var(--accent)}
+ol.ranks{margin:0;padding-left:22px}ol.ranks li{padding:1px 0}
+ol.stocks{margin:0 0 14px;padding-left:22px}ol.stocks li{padding:3px 0}ol.stocks .tk{font-weight:600}ol.stocks .mk{color:var(--faint);font-size:12px;margin-left:4px}ol.stocks .th{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+.say.caution{border-color:var(--down)}
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--panel-2)}
+details summary{cursor:pointer;padding:9px 12px;font-weight:500;font-size:13px;list-style:none;display:flex;justify-content:space-between}
+details summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"–"}
+details .in{padding:0 12px 12px;color:var(--text)}
+details .in p{margin:0 0 8px}
+table.ev{width:100%;border-collapse:collapse;font-size:12px}
+table.ev td{padding:3px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.ev td:nth-child(2){text-align:right;font-family:var(--mono);padding-left:8px}
+table.ev td:nth-child(3){text-align:right;color:var(--faint);padding-left:8px;white-space:nowrap}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.log li.fresh{animation:fadein .35s ease}
+.log li time{font-family:var(--mono);color:var(--faint);font-size:12px;padding-top:1px}
+.log li.warn span{color:var(--accent)}.log li.ok span b{color:var(--up)}
+.log li.sys span{color:var(--muted)}
+@keyframes fadein{from{opacity:0;transform:translateY(-3px)}}
+
+section{padding:44px 0 4px;scroll-margin-top:64px}
+#floor-sec{scroll-margin-top:72px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.2px}
+.sec-head p{margin:0;color:var(--muted);font-size:14px;max-width:620px}
+.eyebrow{font-family:var(--pixel);font-size:12px;color:var(--accent);letter-spacing:.5px;display:block;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.card .l{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.card .v{font-size:20px;font-weight:500;margin:2px 0 2px}
+.card .d{font-size:12.5px}
+.card svg{display:block;width:100%;height:34px;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.regime{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.regime .big{font-family:var(--pixel);font-size:26px;line-height:1}
+.regime svg{width:100%;height:70px;display:block}
+.gauge{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--up),#d9c35b 50%,var(--down));position:relative;margin:10px 0 4px}
+.gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--panel)}
+.scale-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
+
+.book{display:flex;flex-direction:column;gap:9px}
+.brow{display:grid;grid-template-columns:112px minmax(0,1fr) 54px 78px;gap:10px;align-items:center;font-size:13.5px}
+.brow .bars{position:relative;height:18px}
+.brow .bars .p0{position:absolute;top:2px;height:14px;background:var(--line);border-radius:4px}
+.brow .bars .p0::after{content:"";position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;background:var(--muted);border-radius:1px}
+.brow .bars .tg{position:absolute;top:6px;height:6px;border-radius:3px;background:var(--accent)}
+.brow .tk{font-weight:500;line-height:1.15}
+.brow .w,.brow .t{font-family:var(--mono);text-align:right;font-size:12.5px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.desk-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;transition:border-color .15s,transform .15s}
+.desk-card:hover,.desk-card:focus-visible{border-color:var(--accent);transform:translateY(-1px)}
+.desk-card canvas{width:44px;height:44px;image-rendering:pixelated;background:var(--panel-2);border-radius:9px}
+.desk-card .n{font-weight:500;font-size:14px;line-height:1.3}
+.desk-card .m{font-size:12px;color:var(--muted)}
+.desk-card .t{font-size:12.5px;margin-top:3px;font-family:var(--mono)}
+.desk-group{font-family:var(--pixel);font-size:12px;color:var(--muted);margin:18px 0 8px;grid-column:1/-1}
+
+.perf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.perf{grid-template-columns:1fr}}
+.perf .card{padding:16px 18px}
+.ghost-chart{height:180px;border:1px dashed var(--line-2);border-radius:10px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 35px,var(--line) 35px 36px)}
+.ghost-chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ghost-chart .badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted);white-space:nowrap}
+ul.plain{margin:0;padding-left:18px;color:var(--muted)}ul.plain li{margin:3px 0}ul.plain b{color:var(--text);font-weight:500}
+
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.how .card h3{font-size:15px;margin:2px 0 6px;font-weight:600}
+.how .card p{margin:0;color:var(--muted);font-size:14px}
+.how .step{font-family:var(--pixel);color:var(--accent);font-size:13px}
+
+.disclaimer-top{background:color-mix(in srgb,var(--accent) 16%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--text);font-size:13px;line-height:1.5}
+.disclaimer-top .wrap{display:flex;gap:10px;align-items:flex-start;padding-top:9px;padding-bottom:9px}
+.disclaimer-top .ico{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.disclaimer-top a{color:inherit;font-weight:500}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--faint);font-size:13px}
+footer p{margin:4px 0;max-width:820px}
+.disclaimer{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--panel);border-radius:12px;padding:16px 18px;margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.6;max-width:none}
+.disclaimer h2{font-size:15px;margin:0 0 8px;color:var(--text);font-weight:600}
+.disclaimer ul{margin:0;padding-left:18px}
+.disclaimer li{margin:3px 0}
+.disclaimer b{color:var(--text);font-weight:600}
+/* chart series (validated: dark surface #111727; light needs the direct labels and table) */
+:root{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600}}
+:root[data-theme="light"]{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600}
+.faint{color:var(--faint)}
+.dot.amber{background:var(--accent)}
+nav a[aria-current]{color:var(--text);background:var(--panel-2)}
+.page[hidden]{display:none}
+.seasonbar{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.sb{display:inline-flex;gap:8px;align-items:center;font-size:13.5px}
+.sb-l{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--faint)}
+.sb select{background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit}
+.pills{display:inline-flex;gap:6px;flex-wrap:wrap}
+.pill{all:unset;cursor:pointer;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:13px;color:var(--muted);white-space:nowrap}
+.pill:hover{color:var(--text);border-color:var(--line-2)}
+.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pill.toggle{margin-left:auto}
+.banner{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px;color:var(--muted)}
+.banner b{color:var(--text)}
+.chips.left{justify-content:flex-start;margin:0 0 12px}
+.splitbar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;margin:8px 0 2px}
+.splitbar i{display:block;height:100%}
+.two-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*,.two-lists>*{min-width:0}ul.tick .fund{min-width:0}
+ul.tick{list-style:none;margin:0;padding:0;columns:2;column-gap:14px;font-size:13px}
+ul.tick li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--line);break-inside:avoid}
+ul.tick .tk{font-family:var(--mono);font-weight:500}
+@media (max-width:1100px){ul.tick{columns:1}}
+@media (max-width:560px){.two-lists{grid-template-columns:1fr}}
+#sleeveBox h4{margin-top:14px}
+.stats4{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:12px}
+.card h3{font-size:15px;margin:0 0 8px;font-weight:600}
+.card p{margin:0 0 6px}
+.calls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.call p{font-size:13.5px}
+.scroll{overflow:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+table.t thead th{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--faint);font-weight:500}
+table.t td.num{text-align:right;white-space:nowrap}
+table.t th.num{text-align:right}
+table.t th[scope=row]{font-weight:500}
+table.t.small td{padding:3px 0}
+table.t.small td:last-child{text-align:right}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:12px}
+.pick{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2);font-size:13px}
+.pick-h{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}
+.pick-h .nm{min-width:0;overflow-wrap:anywhere}
+.pick-h .tkr{flex:1}
+.fund[title]{cursor:help}
+.tkr{font-family:var(--mono);font-size:.78em;font-weight:400;color:var(--faint);letter-spacing:.02em;white-space:nowrap}
+.fund.stack .tkr{display:block}
+ul.funds{list-style:none;margin:0;padding:0;font-size:13.5px}ul.funds li{padding:5px 0;border-bottom:1px dashed var(--line)}ul.funds .about{display:block;color:var(--muted);font-size:12.5px}
+.fundgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pick .th,.call .th{color:var(--muted);font-size:12.5px;margin:3px 0 0}
+details.heat{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--panel)}
+details.heat summary{font-weight:400}
+details.heat .scroll{padding:0 12px 12px}
+table.hm{border-collapse:separate;border-spacing:2px;font-size:12.5px;font-family:var(--mono)}
+table.hm th{font-family:Inter,sans-serif;font-weight:400;color:var(--muted);text-align:left;padding:2px 10px 2px 0;white-space:nowrap}
+table.hm thead th{text-align:center;padding:2px 4px}
+table.hm .rk{font-size:11px}
+@media (max-width:560px){table.hm tbody th{white-space:normal;min-width:120px;max-width:170px}}
+table.hm thead a{color:var(--muted);text-decoration:none}
+table.hm thead a[aria-current]{color:var(--accent);font-weight:600}
+table.hm td{width:58px;min-width:58px;height:26px;text-align:center;border-radius:4px;position:relative;color:var(--text)}
+table.hm td.empty{background:transparent;border:1px dashed var(--line)}
+table.hm i.hc{position:absolute;right:2px;top:2px;width:0;height:0;border-top:6px solid currentColor;border-left:6px solid transparent;opacity:.8}
+.heat-legend{display:flex;gap:2px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 8px}
+.heat-legend i{display:inline-block;width:28px;height:14px;border-radius:3px}
+.heat-legend span{margin:0 6px}
+.desk-card{grid-template-columns:44px minmax(0,1fr);align-items:start}
+.desk-card .r{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:3px}
+.desk-card .t{font-size:12px;color:var(--text);font-family:var(--mono);display:block;margin-top:4px}
+#agentCards .desk-card{cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.chart-card{padding:14px 16px}
+.chart-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;font-size:14px}
+.chart-legend{margin:6px 0 4px}
+.chart-legend i{height:3px;border-radius:2px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--faint);font:11px Inter,sans-serif}
+.chart .dl{fill:var(--text);font:12px Inter,sans-serif}
+.chart .dl .num{fill:var(--muted)}
+.chart .xh{stroke:var(--line-2);stroke-width:1}
+.chart .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;font-size:12.5px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.28);z-index:3}
+.chart .tip div{display:flex;align-items:center;gap:6px}
+.chart .tip i{width:10px;height:3px;border-radius:2px;display:inline-block}
+.chart .tip .num{margin-left:auto;padding-left:14px}
+i.sw{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.sleeves{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.sleeve .mini{margin:4px 0 8px}
+.attr{display:flex;flex-direction:column;gap:8px}
+.arow{display:grid;grid-template-columns:120px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:13.5px}
+.arow .num{text-align:right}
+.abar{position:relative;height:12px;background:var(--panel-2);border-radius:4px;border:1px solid var(--line)}
+.abar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line-2)}
+.abar i{position:absolute;top:1px;bottom:1px;border-radius:3px;background:var(--s1)}
+.flatter{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+details.card{padding:0}
+details.card summary{padding:12px 14px}
+details.card .in{padding:0 14px 14px}
+table.ev.mk td:nth-child(2){text-align:left;font-family:Inter,sans-serif;color:var(--muted)}
+table.ev.mk td:nth-child(3){text-align:left;white-space:normal;color:var(--text)}
+table.ev.grades td{text-align:right}
+table.ev.grades td:first-child{text-align:left}
+ul.plain.data li{margin:5px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#floor"><canvas class="brand-mark" id="mark" width="14" height="14" aria-hidden="true"></canvas><b>FFTS Agentic Portfolio</b><span>Singapore</span></a>
+    <nav aria-label="Pages"><a href="#floor">Floor</a><a href="#calls">Calls</a><a href="#agents">Agents</a><a href="#performance">Performance</a><a href="#how">How it works</a></nav>
+  </div>
+</header>
+<div class="disclaimer-top" role="note" aria-label="Disclaimer"><div class="wrap"><span class="ico" aria-hidden="true">!</span><span><b>Not investment advice.</b> A personal, paper-only research project: it manages no outside money and places no real orders. The views shown are generated by AI, may be wrong, and are not a recommendation to buy or sell anything. <a href="#disclaimer">Full disclaimer</a></span></div></div>
+<div class="tape" aria-label="Market prices"><div class="tape-track" id="tape"></div></div>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>A multi-agent research fund</h1>
+      <p id="heroText">A team of AI agents reads the economy, argues in writing, and builds a portfolio. Code checks every number they cite.</p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="seasonbar" id="seasonbar"></div>
+  <div class="banner" id="banner" role="note"></div>
+
+  <div class="page" data-page="floor">
+    <div id="floor-sec" class="floor-grid">
+      <div>
+        <div class="stage">
+          <canvas id="floorCanvas" width="480" height="378" role="img" aria-label="Pixel trading floor where the fund's agents replay a recorded cycle"></canvas>
+          <div class="hud">
+            <button id="play" aria-label="Pause">❚❚</button>
+            <button id="restart" aria-label="Restart replay">↺</button>
+            <button data-speed="1" aria-pressed="false">1×</button>
+            <button data-speed="2" aria-pressed="true">2×</button>
+            <button data-speed="4" aria-pressed="false">4×</button>
+            <span class="clock" id="clock"></span>
+            <div class="pips" id="pips"></div>
+            <span class="stage-name" id="stageName"></span>
+          </div>
+        </div>
+        <p class="hint">Click anyone on the floor (or a card on the Agents page) to read what they thought. The whiteboard in the research room opens the Alpha picks. Walking and coffee breaks are decoration; every view and number comes from the fund's records.</p>
+      </div>
+      <aside class="inspector" id="inspector" aria-live="polite"></aside>
+    </div>
+
+    <section id="book">
+      <div class="sec-head"><div><span class="eyebrow">What the desks decided</span><h2>The fund this cycle</h2></div><p>The Core is a set of broad funds held near fixed policy weights, which the desks may tilt a little. The portfolio manager fills the Tactical and Alpha sleeves; the CIO sets the split; risk and compliance check the result.</p></div>
+      <div class="two">
+        <div class="card"><div class="l" style="margin-bottom:8px"><span>Core: proposed against the policy weights</span></div><div class="book" id="bookRows"></div>
+          <div class="legend"><span><i style="background:var(--line);border-right:2px solid var(--muted)"></i>Policy weight</span><span><i style="background:var(--accent)"></i>Proposed weight</span></div></div>
+        <div class="card" id="sleeveBox"></div>
+      </div>
+      <div class="stats4" id="runStats"></div>
+    </section>
+
+    <section id="markets">
+      <div class="sec-head"><div><span class="eyebrow">The wall screens</span><h2>Markets and macro today</h2></div><p id="mktNote"></p></div>
+      <div class="two">
+        <div class="card">
+          <div class="l"><span>Market regime</span><span id="regAsOf"></span></div>
+          <div class="regime">
+            <div><div class="big" id="regLabel"></div><div class="num" id="regScore" style="color:var(--muted);font-size:13px;margin-top:6px"></div></div>
+            <svg id="regSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="gauge"><i id="regPin"></i></div>
+          <div class="scale-lbl"><span>Risk on</span><span>Neutral</span><span>Risk off</span></div>
+        </div>
+        <div class="cards" id="macro"></div>
+      </div>
+      <div class="cards" id="tapeCards" style="margin-top:12px"></div>
+    </section>
+  </div>
+
+  <div class="page" data-page="calls" hidden><section style="padding-top:8px" id="callsRoot"></section></div>
+
+  <div class="page" data-page="agents" hidden>
+    <section style="padding-top:8px">
+      <div class="sec-head"><div><span class="eyebrow">The people (sort of)</span><h2>Agents</h2></div><p>Each agent answers one question from a packet of facts that code computed. They never browse and never trade. Report cards come from the fund's own grading. Click a card for the agent's profile: its calls, its words and its report card.</p></div>
+      <div class="desks" id="agentCards"></div>
+    </section>
+  </div>
+
+  <div class="page" data-page="performance" hidden><section style="padding-top:8px" id="perfRoot"></section></div>
+
+  <div class="page" data-page="how" hidden>
+    <section style="padding-top:8px">
+      <div class="sec-head"><div><span class="eyebrow">Under the hood</span><h2>How it works</h2></div><p>The fund runs once a week. Agents judge; code computes, checks and keeps score.</p></div>
+      <div class="how">
+        <div class="card"><span class="step">01</span><h3>Code gathers the facts</h3><p>The data desk checks that prices and economic data are fresh, then builds each agent a packet of facts, each with the date it became known.</p></div>
+        <div class="card"><span class="step">02</span><h3>Desks judge</h3><p>Country, sector and strategy desks score what the fund can hold from −2 to +2 and explain why. Researchers keep a file on each candidate stock; style experts vote on the best-rated names.</p></div>
+        <div class="card"><span class="step">03</span><h3>The committee decides</h3><p>The portfolio manager picks and sizes the Tactical ETFs and the Alpha stocks. A red team argues against the biggest bet; the CIO answers it in writing and sets the split between the sleeves.</p></div>
+        <div class="card"><span class="step">04</span><h3>Code checks</h3><p>The validator rejects any number an agent can't trace to its packet. Risk and compliance test the result against fixed limits.</p></div>
+        <div class="card"><span class="step">05</span><h3>Paper, then a person</h3><p>Every book is tracked on paper and graded against simple yardsticks. From January 2027 a person approves each change by hand on a paper account. Agents have no trading tools, by design.</p></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><div><span class="eyebrow">Three sleeves</span><h2>How the money is split</h2></div></div>
+      <div class="how">
+        <div class="card"><h3>Core, about 70%</h3><p>Five to nine broad funds: world stocks, bonds, inflation-linked bonds, gold, property, commodities and cash, held near fixed policy weights.</p></div>
+        <div class="card"><h3>Tactical, about 20%</h3><p>Up to five funds that lean into a US sector or style, a country, or an AI theme the desks rate highly.</p></div>
+        <div class="card"><h3>Alpha, about 10%</h3><p>Up to ten individual stocks, US and Singapore listed, from the names the researchers and style experts rate best.</p></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><div><span class="eyebrow">Glossary</span><h2>What the funds are</h2></div><p>Every fund the desks can score or hold, by the plain name the site uses. The small code beside a name is its ticker, the short code a stock exchange lists it under. The agents' own words quote tickers.</p></div>
+      <div class="fundgrid" id="fundList"></div>
+    </section>
+    <section>
+      <div class="sec-head"><div><span class="eyebrow">What goes in</span><h2>The data, at a high level</h2></div><p>All of it is public. The fund adds no secret source; its work is in how the facts are read and checked.</p></div>
+      <div class="two">
+        <div class="card"><ul class="plain data">
+          <li><b>Market prices</b> of listed funds and stocks, with dividends, and exchange rates</li>
+          <li><b>Official statistics</b>: growth, jobs, inflation, rates and public finances, each with the date it was published</li>
+          <li><b>Company reports</b>: filings and results as first reported</li>
+          <li><b>News headlines</b> and official releases from central banks and statistics offices</li>
+          <li><b>Published outlooks</b> of large asset managers (read by the house-views desk only)</li>
+        </ul></div>
+        <div class="card"><ul class="plain">
+          <li><b>Point in time.</b> Agents see only facts public by the cycle's date, never anything later.</li>
+          <li><b>Graded.</b> Every call is scored once its horizon has passed, and every sleeve is measured against a simple rule.</li>
+          <li><b>Some details stay private:</b> how each agent is instructed, the exact rules and limits, and the data recipe.</li>
+        </ul></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <div class="disclaimer" id="disclaimer" role="note">
+    <h2>Disclaimer</h2>
+    <ul>
+      <li><b>Not investment advice.</b> Everything on this website is for information and entertainment only. It is not investment, financial, legal or tax advice, and nothing on it is a recommendation, offer or solicitation to buy or sell any security, fund or other product.</li>
+      <li><b>A personal research project.</b> The FFTS Agentic Portfolio manages no outside money, takes no clients and places no real orders. Its books are paper (simulated) portfolios.</li>
+      <li><b>Rehearsal results are not a track record.</b> The 2026 Rehearsal re-ran past dates; its figures are a test of the process, not results anyone earned.</li>
+      <li><b>AI-generated content.</b> The views, scores and memos shown are written by AI models from automated data. They can be incomplete, out of date or simply wrong, and they change without notice.</li>
+      <li><b>No guarantees.</b> Market and economic data may be delayed or contain errors. Simulated or past results say nothing reliable about future results. Investing involves risk, including the loss of your money.</li>
+      <li><b>Fictional characters.</b> The people on the trading floor are made up. Some nicknames are playful nods to famous investors; no real person is involved in, connected with or endorses this project. The Names switch shows plain role titles instead.</li>
+      <li><b>Do your own research.</b> Before making any investment decision, consult a licensed financial adviser.</li>
+    </ul>
+  </div>
+  <p id="stamp"></p>
+  <p>&copy; 2026 FFTS Agentic Portfolio. All rights reserved.</p>
+</div></footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="profile" id="profile" role="dialog" aria-label="Agent profile" hidden></aside>
+<script src="data/site.js"></script>
+<script src="floor.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
